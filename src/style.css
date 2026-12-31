@@ -347,7 +347,7 @@ nav a:hover::after { transform:scaleX(1) }
 .hero {
   top:0;
   min-height: max(810px,100svh);
-  padding: 112px 0 96px;
+  padding: 112px 0 72px;
   position:sticky;
   isolation:isolate;
   display:flex;
@@ -404,9 +404,9 @@ h1 {
 .code-link.sound {width:auto}
 .code-link svg {width:18px}
 .guide section,footer {width:min(1080px,89%);margin:auto}
-.guide section {padding-block:clamp(76px,10vw,140px)}
+.guide section {padding-block:clamp(34px,4vw,60px)}
 .guide h2 {font-size:clamp(44px,5.5vw,84px);line-height:1;letter-spacing:-.048em;font-weight:770}
-#features h2 {text-align:center;margin-bottom:56px}
+#features h2 {text-align:center;margin-bottom:36px}
 .grid {display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
 article {grid-column:span 2; border-radius:28px; border:1px solid var(--line); background:var(--paper); padding:32px; overflow:hidden}
 article:first-child,article:last-child {grid-column:span 3}
@@ -498,7 +498,7 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 
 /* A short sticky stage lets the keys lift out of the case as the title opens. */
 .stage {margin-top:-94px}
-.stage::after {content:"";display:block;height:52svh}
+.stage::after {content:"";display:block;height:44svh}
 @media (max-height:580px) {.stage::after {height:30svh}}
 .hero {overflow:clip}
 .characters {position:absolute;inset:0;pointer-events:none;z-index:-1}
@@ -612,7 +612,7 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
   .tools .tool,.menu {width:33px;height:34px}
 }
 
-#usage {text-align:center;padding-block:clamp(64px,8vw,110px) clamp(120px,15vw,200px)}
+#usage {text-align:center;padding-block:clamp(38px,4vw,60px) clamp(42px,5vw,76px)}
 #usage p {margin:20px auto 34px;text-wrap:pretty;max-width:49ch}
 .primary {
   --wall:linear-gradient(95deg,#a20944,#f75d8a 14%,#c01455 65%,#940837);
@@ -624,7 +624,7 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 .hand {
   display:flex;align-items:center;justify-content:center;
   height:min(27vw,300px);
-  margin:0 auto 40px;
+  margin:0 auto 26px;
   padding-top:min(3vw,45px);
 }
 .hand button {
@@ -661,7 +661,7 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
   .hand button span {left:15%;top:11%}
 }
 
-footer {padding:32px 0 4vw}
+footer {padding:18px 0 3vw}
 .foot-links {display:grid;grid-template-columns:1fr auto auto;gap:10%}
 .foot-links>div {display:flex;flex-direction:column;align-items:start;gap:13px}
 .foot-links a {display:inline-flex;align-items:center;gap:5px}
@@ -672,7 +672,7 @@ footer {padding:32px 0 4vw}
   display:flex;align-items:center;justify-content:center;
   font:790 min(9.6vw,118px)/1 var(--display);
   letter-spacing:-.055em;
-  margin-top:clamp(45px,7vw,102px);
+  margin-top:clamp(28px,4vw,56px);
 }
 .wordmark:hover {text-decoration:none}
 .wordmark img {display:block;width:1.14em;margin:0 .15em;rotate:-13deg}
