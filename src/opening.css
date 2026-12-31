@@ -1,6 +1,7 @@
 h1 .landscape .opening-mark {display:none;position:absolute;inset:0;z-index:1}
 [data-opening] :is(header,main,.sticker) {pointer-events:none}
-[data-opening] .hero {
+[data-opening] .hero::after {
+  content:"";position:absolute;inset:0;z-index:-4;
   background:radial-gradient(ellipse at center,#fffef9 20%,#ffedd8 85%,#ffc7b9);
 }
 [data-opening] .hero::before {
@@ -9,7 +10,8 @@ h1 .landscape .opening-mark {display:none;position:absolute;inset:0;z-index:1}
   opacity:.47;mask-image:linear-gradient(transparent 55%,black);
 }
 [data-opening] .landscape {transition:none}
-[data-opening="playing"] .hero::before {animation:clear-clouds 600ms 1.9s both}
+[data-opening="playing"] .hero::before,
+[data-opening="playing"] .hero::after {animation:clear-clouds 600ms 1.9s both}
 @keyframes clear-clouds {to {opacity:0}}
 [data-opening] .landscape .opening-mark {display:block}
 [data-opening="prepare"] :is(header,.intro,.deck,.details,.sticker,.panorama) {opacity:0}

@@ -44,7 +44,7 @@ export function useOpening() {
     const timeout = window.setTimeout(finish,3400)
     const fallback = window.setTimeout(start,300)
     document.fonts.ready.then(start)
-    for (const event of ['pointerdown','keydown','wheel','scroll','focusin','resize','pagehide'])
+    for (const event of ['pointerdown','keydown','wheel','scroll','focusin','resize','hashchange','pagehide'])
       window.addEventListener(event,finish,options)
     reduced.addEventListener('change',finish,options)
     hero.querySelector('.details')!.addEventListener('animationend',finish,options)
