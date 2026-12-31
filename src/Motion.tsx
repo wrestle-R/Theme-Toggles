@@ -99,7 +99,7 @@ export function SwitchField() {
       for (let i=tail.length-1; i>0; i--) {
         const a = tail[i], b = tail[i-1]
         const length = Math.hypot(a.x-b.x,a.y-b.y)
-        if (length>190) break
+        if (length>Math.max(260,w*.4)) break
         for (; gap<length; gap+=2) {
           const f = gap/length
           const age = clamp((now-a.time+(a.time-b.time)*f)/390)
@@ -152,10 +152,19 @@ export function useMotion() {
     const landscape = stage.querySelector<HTMLElement>('.landscape')!
     const intro = stage.querySelector<HTMLElement>('.subtitle')!
     let pending = 0
+    let overflow = 0
+    function measure() {
+      // On short displays, make the bottom controls reachable before pinning.
+      overflow = Math.max(0,hero.offsetHeight - innerHeight)
+      hero.style.top = -overflow+'px'
+      schedule()
+    }
+    const size = new ResizeObserver(measure)
+    size.observe(hero)
     function update() {
       pending = 0
       const travel = Math.max(1,stage.offsetHeight - hero.offsetHeight)
-      const progress = reduced.matches ? 0 : clamp(-stage.getBoundingClientRect().top/travel)
+      const progress = reduced.matches ? 0 : clamp((-stage.getBoundingClientRect().top-overflow)/travel)
       const p = progress*progress*(3-2*progress)
       const mobile = innerWidth < 740
       title.forEach((word,i) => {
@@ -181,15 +190,16 @@ export function useMotion() {
       })
     }
     function schedule() { if (!pending) pending=requestAnimationFrame(update) }
-    update()
+    measure()
     window.addEventListener('scroll',schedule)
-    window.addEventListener('resize',schedule)
+    window.addEventListener('resize',measure)
     reduced.addEventListener('change',schedule)
     return () => {
       observer.disconnect()
       cancelAnimationFrame(pending)
       window.removeEventListener('scroll',schedule)
-      window.removeEventListener('resize',schedule)
+      window.removeEventListener('resize',measure)
+      size.disconnect()
       reduced.removeEventListener('change',schedule)
     }
   },[])

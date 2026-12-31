@@ -499,6 +499,7 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 /* A short sticky stage lets the keys lift out of the case as the title opens. */
 .stage {margin-top:-94px}
 .stage::after {content:"";display:block;height:52svh}
+@media (max-height:580px) {.stage::after {height:30svh}}
 .hero {overflow:clip}
 .characters {position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sticker {
@@ -526,15 +527,15 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
   .night {right:1%}
 }
 @media (max-width:740px) {
-  .sticker {top:15%;width:16vw}
+  .sticker {top:13%;width:13vw}
   .day {left:9%}
   .night {right:9%}
-  .hero {padding-top:170px}
+  .hero {padding-top:200px}
   h1 {font-size:9.6vw}
 }
 @media (max-width:620px) {
   .stage {margin-top:-76px}
-  .sticker {top:13%;width:min(20vw,98px)}
+  .sticker {top:13%;width:min(20vw,89px)}
   .day {left:16%}
   .night {right:16%}
   .hero {padding:202px 0 65px;min-height:max(780px,100svh)}
@@ -645,6 +646,8 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 .hand button:nth-child(3n+2) {--card:#f75d8a}
 .hand button:nth-child(3n) {--card:#fff1d9}
 .hand.shown button {transform:rotate(calc(var(--angle)*.52))}
+.hand button::after {content:"";position:absolute;inset:0 0 -25%}
+.hand button:not(:hover)::after {display:none}
 .hand button:is(:hover,:focus-visible,[aria-pressed=true]) {translate:0 max(-4vw,-44px);z-index:2}
 .hand button:is(:hover,:focus-visible) {z-index:3}
 .hand button[aria-pressed=true] {--card:#210813;color:#fff4dd;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px #f9c476,-3px 3px 0 #f0246a}
