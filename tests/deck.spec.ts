@@ -12,12 +12,12 @@ async function reveal(page: Page) {
     a instanceof CSSAnimation && a.effect instanceof KeyframeEffect &&
     a.effect.getKeyframes().some(frame => frame.clipPath)
   ), undefined, {timeout: 2200})
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)))
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished)))
 }
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', {level: 1})).toHaveText("Gaywin told me he'll make the Landing")
+  await expect(page.getByRole('heading', {level: 1})).toHaveText("Theme Toggles")
 })
 
 test('each key reveals the opposite theme in both directions', async ({page}) => {
@@ -36,7 +36,7 @@ test('each key reveals the opposite theme in both directions', async ({page}) =>
 
 test('quick shortcuts settle on the last choice and preserve tap count', async ({page}) => {
   for (const digit of '1234565') await page.keyboard.press(digit)
-  await expect(page.getByRole('button', {name: 'Diagonal'})).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', {name: 'Diagonal', exact:true})).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(() => theme(page)).toBe('dark')
   await page.getByRole('button', {name: 'View code'}).click()
   await expect(page.getByRole('dialog')).toContainText('Diagonal transition')
@@ -113,9 +113,9 @@ test.describe('touch input', () => {
   test.use({ hasTouch: true, viewport: {width: 390, height: 844} })
   test('a second tap during the reveal reaches the next key', async ({page}) => {
     const initial = await theme(page)
-    const wave = page.getByRole('button', { name: 'Wave' })
+    const wave = page.getByRole('button', { name: 'Wave', exact:true })
     const rect = (await wave.boundingBox())!
-    await page.getByRole('button', {name: 'Pixel'}).tap()
+    await page.getByRole('button', {name: 'Pixel', exact:true}).tap()
     await expect.poll(() => theme(page)).toBe('dark')
     await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2)
     await expect(wave).toHaveAttribute('aria-pressed', 'true', {timeout: 1600})
@@ -134,4 +134,26 @@ test('sound is opt-in and half speed doubles the animation duration', async ({pa
   await page.waitForFunction(() => document.getAnimations().some(a =>
     a.effect?.getComputedTiming().duration === 1000
   ), undefined, {timeout: 2500})
+})
+
+test('the landscape preserves the selected snippet through a theme switch', async ({ page }) => {
+  await page.keyboard.press('4')
+  await reveal(page)
+  await page.getByRole('button', { name: 'Switch theme' }).click()
+  await reveal(page)
+  await expect(page.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'false')
+  const cta = page.getByRole('button', { name: 'Get Blinds code' })
+  await cta.click()
+  await expect(page.getByRole('dialog')).toContainText('Blinds transition')
+  await page.keyboard.press('Escape')
+  await expect(cta).toBeFocused()
+})
+
+test('mobile navigation jumps to the guide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const menu = page.getByRole('button', { name: 'Navigation' })
+  await menu.click()
+  await page.getByRole('link', { name: 'How to use' }).click()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#usage')).toBeInViewport()
 })
