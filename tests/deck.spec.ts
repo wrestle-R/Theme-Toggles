@@ -157,3 +157,30 @@ test('mobile navigation jumps to the guide', async ({ page }) => {
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#usage')).toBeInViewport()
 })
+
+test('scroll lifts the keycaps and rewinding returns them to their sockets', async ({ page }) => {
+  const pixel = page.getByRole('button', {name: 'Pixel', exact: true})
+  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => Promise.allSettled(document.getAnimations()
+    .filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished)))
+  const top = (await pixel.boundingBox())!.y
+  await page.evaluate(() => scrollTo({top: innerHeight*.16, behavior:'instant'}))
+  await expect.poll(async () => (await pixel.boundingBox())!.y).toBeLessThan(top-70)
+  await page.evaluate(() => scrollTo({top: 0, behavior:'instant'}))
+  await expect.poll(async () => (await pixel.boundingBox())!.y).toBeCloseTo(top,0)
+})
+
+test('choosing a snippet on a phone updates the deck without switching theme', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 740})
+  const initial = await theme(page)
+  await page.locator('#usage').scrollIntoViewIfNeeded()
+  for (const name of effects) {
+    const card = page.getByRole('button', {name: 'Select ' + name + ' snippet'})
+    await card.click()
+    await expect(card).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByRole('button', {name, exact:true})).toHaveAttribute('aria-pressed','true')
+  }
+  expect(await theme(page)).toBe(initial)
+  await page.getByRole('button', {name:'Get Wave code'}).click()
+  await expect(page.getByRole('dialog')).toContainText('Wave transition')
+})
