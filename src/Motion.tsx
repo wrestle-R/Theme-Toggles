@@ -42,6 +42,9 @@ export function SwitchField() {
       const cell = w < 650 ? 76 : 105
       const offset = reduce.matches ? 0 : scrollY*.29
       const first = Math.floor(offset/cell)
+      for (const id of switches.keys()) {
+        if (Math.floor(id/1000)<first || Math.floor(id/1000)>first+h/cell+1) switches.delete(id)
+      }
       ctx.clearRect(0,0,w,h)
       for (let row = first; row <= first + h/cell + 1; row++) {
         for (let col = 0; col < w/cell+1; col++) {
@@ -139,6 +142,55 @@ export function useMotion() {
       }
     }, {rootMargin:'0px 0px -4%'})
     document.querySelectorAll('[data-enter]').forEach(item => observer.observe(item))
-    return () => observer.disconnect()
+    const stage = document.querySelector<HTMLElement>('.stage')!
+    const hero = stage.querySelector<HTMLElement>('.hero')!
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const keys = stage.querySelectorAll<HTMLElement>('.key')
+    const title = stage.querySelectorAll<HTMLElement>('h1 span')
+    const stickers = stage.querySelectorAll<HTMLElement>('.sticker')
+    const deck = stage.querySelector<HTMLElement>('.deck')!
+    const landscape = stage.querySelector<HTMLElement>('.landscape')!
+    const intro = stage.querySelector<HTMLElement>('.subtitle')!
+    let pending = 0
+    function update() {
+      pending = 0
+      const travel = Math.max(1,stage.offsetHeight - hero.offsetHeight)
+      const progress = reduced.matches ? 0 : clamp(-stage.getBoundingClientRect().top/travel)
+      const p = progress*progress*(3-2*progress)
+      const mobile = innerWidth < 740
+      title.forEach((word,i) => {
+        const side = i ? 1 : -1
+        word.style.translate = `${side*p*68}vw ${-p*8}vh`
+        word.style.rotate = side*p*24+'deg'
+      })
+      intro.style.opacity = String(1-clamp(p*2.4))
+      landscape.style.scale = String(1+p*(mobile?1.4:.55))
+      stickers.forEach((item,i) => {
+        const side = i ? -1 : 1
+        item.style.translate = `${side*p*p*(mobile?3:15)}vw ${p*(mobile?1:innerWidth<1000?-11:-25)}vh`
+        item.style.rotate = side*(p*350-15)+'deg'
+      })
+      deck.style.translate = '0 '+p*2+'vh'
+      deck.style.scale = String(1-.1*p)
+      keys.forEach((key,i) => {
+        const lift = clamp((progress-i*.064)/.64)
+        const arc = Math.sin(lift*Math.PI)
+        key.style.translate = `${(i%3-1)*arc*6}px ${-arc*(mobile?44:135)}px`
+        key.style.rotate = (i%2?1:-1)*arc*14+'deg'
+        key.style.zIndex = String(10-i)
+      })
+    }
+    function schedule() { if (!pending) pending=requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll',schedule)
+    window.addEventListener('resize',schedule)
+    reduced.addEventListener('change',schedule)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(pending)
+      window.removeEventListener('scroll',schedule)
+      window.removeEventListener('resize',schedule)
+      reduced.removeEventListener('change',schedule)
+    }
   },[])
 }

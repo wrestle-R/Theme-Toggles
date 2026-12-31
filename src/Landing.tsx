@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpRight, CodeXml, Moon, Sun } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, CodeXml, Moon, Sun } from 'lucide-react'
 
 export const repo = 'https://github.com/wrestle-R/Theme-Toggles'
 
@@ -81,8 +81,4 @@ export function Guide({effect, openCode}: {effect:string, openCode:()=>void}) {
     </section>
     <footer data-enter><Brand/><a href={repo}>GitHub <ArrowUpRight size={16}/></a><a href="#top">Back to top <ArrowUp size={16}/></a></footer>
   </div>
-}
-
-export function ScrollCue() {
-  return <a className="cue" href="#features"><ArrowDown size={16}/> Scroll to explore</a>
 }

@@ -1,4 +1,5 @@
-import { Brand, Guide, Landscape, repo, ScrollCue } from './Landing'
+import { Brand, Guide, Landscape, repo } from './Landing'
+import { Characters } from './Characters'
 import { SwitchField, useMotion } from './Motion'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -131,10 +132,12 @@ function App() {
     </header>
     <SwitchField/>
     <main>
-      <div className="hero" id="playground">
+      <div className="stage" id="playground">
+      <div className="hero">
+        <Characters/>
 
         <div className="intro">
-          <h1 aria-label="Theme Toggles">Theme <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/></button> Toggles</h1>
+          <h1 aria-label="Theme Toggles"><span>Theme</span> <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/></button> <span>Toggles</span></h1>
           <p className="subtitle">Six playful transitions for light and dark mode.<br/>Try them here, then copy the code for your site.</p>
         </div>
         <p className="reduced">Reduced motion is on. Themes switch instantly.</p>
@@ -170,8 +173,7 @@ function App() {
           <span className="separator" />
           <Code effect={selected.name} openRef={code} />
         </div>
-        <p className="instruction"><span>Click a key or press <kbd>1</kbd> to <kbd>6</kbd></span><span className="touch">Tap a key</span> to switch themes.</p>
-        <ScrollCue/>
+      </div>
       </div>
       <Guide effect={selected.name} openCode={()=>code.current()}/>
     </main>
