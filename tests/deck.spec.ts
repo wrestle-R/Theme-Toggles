@@ -141,7 +141,7 @@ test('the landscape preserves the selected snippet through a theme switch', asyn
   await reveal(page)
   await page.getByRole('button', { name: 'Switch theme' }).click()
   await reveal(page)
-  await expect(page.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: 'Dark mode', exact: true })).toHaveAttribute('aria-pressed', 'false')
   const cta = page.getByRole('button', { name: 'Get Blinds code' })
   await cta.click()
   await expect(page.getByRole('dialog')).toContainText('Blinds transition')
@@ -183,4 +183,16 @@ test('choosing a snippet on a phone updates the deck without switching theme', a
   expect(await theme(page)).toBe(initial)
   await page.getByRole('button', {name:'Get Wave code'}).click()
   await expect(page.getByRole('dialog')).toContainText('Wave transition')
+})
+
+test('the sun and moon switch themes from the hero and snippet picker', async ({page}) => {
+  const initial = await theme(page)
+  for (const [i, name] of ['Sun','Moon','Sun in shades','Sleeping moon'].entries()) {
+    const button = page.getByRole('button', {name:new RegExp('^'+name+' · switch')})
+    if (i%2) await button.press('Enter')
+    else await button.click()
+    await reveal(page)
+    expect(await theme(page)).toBe(i%2 ? initial : 'dark')
+  }
+  await expect(page.getByRole('button', {name:'Pixel',exact:true})).toHaveAttribute('aria-pressed','true')
 })
