@@ -15,3 +15,9 @@ Buttons have a recessed mount, a visible sidewall and a moving face. The keycaps
 The hero clouds fade into a continuous field of switches and marks behind the sections. The sky changes from dawn to midnight through a two-layer sunburst centered on the press. The cursor leaves three tapered strands and drifting sparks. Reduced motion disables the field response, cursor trail, sticky sequence and animated reveals.
 
 Each numbered key has its own transition in both directions. Keep the copied JavaScript and CSS independent of the landing page.
+
+## Illustration
+
+Three overlapping banks of clouds drift above the painted sky. Separate day and night foregrounds preserve the gold highlights at dawn and the deep plum shadows at midnight. The foreground parts as the keys rise. The two character pairs share ink colors and gradients. Keep their expressions readable at phone sizes and make hover expressions available on keyboard focus.
+
+The feature grid uses gold, pink, plum and peach with darker stocks at night. Each card has an animated illustration above its text. With reduced motion, each illustration holds a still pose.
