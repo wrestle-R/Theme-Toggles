@@ -712,3 +712,44 @@ footer {padding:18px 0 3vw}
   46% {clip-path:var(--sun-mid)}
   to {clip-path:var(--clip-end)}
 }
+
+.panorama {
+  position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:var(--paper);
+  mask-image:linear-gradient(black 0 78%, transparent 100%);
+}
+.sky-art {
+  position:absolute;inset:-1%;
+  --scene:url(/dawn.webp);
+  background:var(--scene) center / 100% 100% no-repeat;
+  scale:var(--zoom,1);
+  animation:breathe 15s ease-in-out infinite alternate;
+}
+[data-theme=dark] .sky-art {--scene:url(/midnight.webp)}
+.panorama i {
+  position:absolute;
+  width:16px;aspect-ratio:1;
+  background:#fffbed;
+  clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);
+  animation:glint 3.6s infinite ease-in-out;
+}
+.panorama i:nth-child(3n) {width:24px;background:#ffcf75}
+@keyframes glint {
+  0%,100% {opacity:.1;transform:scale(.25) rotate(0)}
+  50% {opacity:1;transform:scale(1) rotate(90deg)}
+}
+@keyframes breathe {to {transform:scale(1.046) translateY(-.8%)}}
+@media(max-width:740px) {
+  .sky-art {background:none}
+  .sky-art::before,.sky-art::after {
+    content:"";position:absolute;inset:0 28% 0 0;
+    background:var(--scene) 9% center / auto 100% no-repeat;
+    mask-image:linear-gradient(to right,#000,transparent 87%);
+  }
+  .sky-art::after {
+    inset:0 0 0 28%;background-position:91% center;
+    mask-image:linear-gradient(to left,#000,transparent 87%);
+  }
+  .panorama {background:linear-gradient(#ffe6d5,#fff1df 20%,#ffe0de)}
+  [data-theme=dark] .panorama {background:#100410}
+}

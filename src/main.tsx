@@ -126,6 +126,12 @@ function App() {
     <main>
       <div className="stage" id="playground">
       <div className="hero">
+        <div className="panorama" aria-hidden="true">
+          <div className="sky-art"/>
+          {Array.from({length:18}, (_,i) => <i key={i} style={{
+            left: (i*37+3)%99+'%', top: 7+(i*43)%77+'%', animationDelay:-i*.43+'s'
+          }}/>)}
+        </div>
         <Characters toggle={e=>play(index,e,true)} night={night}/>
 
         <div className="intro">

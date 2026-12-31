@@ -145,6 +145,7 @@ export function useMotion() {
     const stage = document.querySelector<HTMLElement>('.stage')!
     const hero = stage.querySelector<HTMLElement>('.hero')!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const panorama = stage.querySelector<HTMLElement>('.panorama')!
     const keys = stage.querySelectorAll<HTMLElement>('.key')
     const title = stage.querySelectorAll<HTMLElement>('h1 span')
     const stickers = stage.querySelectorAll<HTMLElement>('.sticker')
@@ -167,6 +168,7 @@ export function useMotion() {
       const progress = reduced.matches ? 0 : clamp((-stage.getBoundingClientRect().top-overflow)/travel)
       const p = progress*progress*(3-2*progress)
       const mobile = innerWidth < 740
+      panorama.style.setProperty('--zoom', String(1+p*.14))
       title.forEach((word,i) => {
         const side = i ? 1 : -1
         word.style.translate = `${side*p*68}vw ${-p*8}vh`
