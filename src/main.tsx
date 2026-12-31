@@ -1,3 +1,4 @@
+import { sunburst } from './sunburst'
 import { Brand, Guide, Landscape, repo } from './Landing'
 import { Characters } from './Characters'
 import { SwitchField, useMotion } from './Motion'
@@ -28,16 +29,6 @@ const effects = [
   { name: 'Diagonal', frames: diagonal, icon: glyphs.diagonal },
   { name: 'Wave', frames: wave, icon: glyphs.wave },
 ]
-
-function switchFrames({x,y}: {x:number,y:number}) {
-  return {
-    clip: [`inset(${y-24}px ${innerWidth-x-46}px ${innerHeight-y-24}px ${x-46}px round 50vmax)`,
-      'inset(-30vmax -30vmax -30vmax -30vmax round 50vmax)'],
-    duration: 820,
-    easing: 'cubic-bezier(.7,0,.15,1)',
-    reverse: false
-  }
-}
 
 function App() {
   useMotion()
@@ -102,7 +93,8 @@ function App() {
     const y = event.detail ? event.clientY : rect.top + rect.height / 2
     const next = !dark.current
     dark.current = next
-    transition(signature ? switchFrames : effects[i].frames, { dark: next, x, y, speed }, () => {
+    document.documentElement.toggleAttribute('data-sunburst',signature)
+    transition(signature ? sunburst : effects[i].frames, { dark: next, x, y, speed }, () => {
       document.documentElement.dataset.theme = next ? 'dark' : 'light'
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#000000' : '#ffffff')
       flushSync(() => { setNight(next); setIndex(i) })
@@ -134,7 +126,7 @@ function App() {
     <main>
       <div className="stage" id="playground">
       <div className="hero">
-        <Characters/>
+        <Characters toggle={e=>play(index,e,true)} night={night}/>
 
         <div className="intro">
           <h1 aria-label="Theme Toggles"><span>Theme</span> <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/></button> <span>Toggles</span></h1>

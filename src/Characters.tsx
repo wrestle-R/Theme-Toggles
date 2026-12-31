@@ -6,11 +6,14 @@ const rays = Array.from({length: 13}, (_, i) => {
   return `Q${point(.5, 50)} ${point(.86, 92)} Q${point(1, 111)} ${point(1.14, 92)}`
 }).join(' ')
 
-function Sticker({sun}: {sun:boolean}) {
+export type ThemeControls = {toggle: React.MouseEventHandler<HTMLButtonElement>, night: boolean}
+
+function Sticker({sun,toggle,night}: ThemeControls & {sun:boolean}) {
   const shape = sun ? `M${110+92*Math.cos(.14*2*Math.PI/13)} ${110+92*Math.sin(.14*2*Math.PI/13)} ${rays} Z`
     : 'M139 22C92 78 133 151 198 137Q212 134 205 148A96 96 0 1 1 133 10Q149 11 139 22Z'
   const id = sun ? 'day' : 'night'
-  return <div className={`sticker ${id}`}>
+  return <button className={`sticker ${id}`} onClick={toggle}
+    aria-label={`${sun ? 'Sun' : 'Moon'} · switch to ${night?'light':'dark'} mode`}>
     <svg viewBox="0 0 220 220" fill="none" stroke="#210716" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
       <defs>
         <linearGradient id={id} x1=".35" y1="0" x2=".65" y2="1">
@@ -35,9 +38,9 @@ function Sticker({sun}: {sun:boolean}) {
       </g>
       {!sun && <path d="M171 38Q174 64 201 68Q174 71 171 98Q167 71 141 68Q168 64 171 38Z" fill="#f9c476"/>}
     </svg>
-  </div>
+  </button>
 }
 
-export function Characters() {
-  return <div className="characters" aria-hidden="true"><Sticker sun/><Sticker sun={false}/></div>
+export function Characters(props: ThemeControls) {
+  return <div className="characters"><Sticker sun {...props}/><Sticker sun={false} {...props}/></div>
 }

@@ -692,3 +692,23 @@ footer {padding:18px 0 3vw}
   .foot-links a:not(.brand) {font-size:14px}
   footer {padding-bottom:40px}
 }
+
+.sticker {pointer-events:auto;border-radius:50%;aspect-ratio:1;transition:scale .28s var(--ease)}
+.sticker:hover {scale:1.09}
+.sticker:active {scale:.9}
+.sticker svg {pointer-events:none;display:block}
+[data-sunburst][data-reveal]::view-transition-image-pair(root) {
+  background:linear-gradient(130deg,#f0246a,#f9c476 45%,#fff8d9 62%,#f75d8a)
+}
+[data-sunburst][data-reveal]::view-transition-old(root) {animation:open-sky var(--timing) both}
+[data-sunburst][data-reveal]::view-transition-new(root) {animation:open-sun var(--timing) both}
+@keyframes open-sky {
+  from {clip-path:var(--sky-start)}
+  46% {clip-path:var(--sky-mid)}
+  to {clip-path:var(--sky-end)}
+}
+@keyframes open-sun {
+  from {clip-path:var(--clip-start)}
+  46% {clip-path:var(--sun-mid)}
+  to {clip-path:var(--clip-end)}
+}
