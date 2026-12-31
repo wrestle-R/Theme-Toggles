@@ -174,7 +174,7 @@ function App() {
         </div>
       </div>
       </div>
-      <Guide effects={effects} index={index} select={setIndex} openCode={()=>code.current()}/>
+      <Guide toggle={e=>play(index,e,true)} night={night} effects={effects} index={index} select={setIndex} openCode={()=>code.current()}/>
     </main>
   </>
 }

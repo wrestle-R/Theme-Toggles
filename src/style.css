@@ -753,3 +753,48 @@ footer {padding:18px 0 3vw}
   .panorama {background:linear-gradient(#ffe6d5,#fff1df 20%,#ffe0de)}
   [data-theme=dark] .panorama {background:#100410}
 }
+
+#usage {position:relative}
+.dreamers {
+  position:absolute;inset:auto 0 12%;display:flex;justify-content:space-between;
+  pointer-events:none;
+}
+.dreamer {
+  pointer-events:auto;
+  width:clamp(108px,16vw,202px);
+  border-radius:50%;
+  transition:transform .36s var(--ease);
+}
+.dreamer svg {display:block;overflow:visible;width:100%}
+.sunny {rotate:-9deg}
+.sleepy {rotate:7deg}
+.lounger {transform-origin:50% 75%;animation:doze 3s ease-in-out infinite alternate}
+.sleepy .lounger {animation-delay:-2s}
+.dreamer:hover {transform:translateY(-7px) scale(1.08)}
+.dreamer:active {transform:scale(.94)}
+.zzz {animation:snooze 2.9s infinite}
+@keyframes doze {to {transform:translateY(6px) rotate(5deg)}}
+@keyframes snooze {0%,100% {opacity:0} 40% {opacity:1} 100% {transform:translate(-8px,-18px)}}
+@media(max-width:940px) {
+  .dreamers {inset:auto -2% 3%}
+  .dreamer {width:14vw}
+}
+@media(max-width:740px) {
+  .dreamers {inset:auto 0 10%}
+  .dreamer {width:clamp(64px,15vw,100px)}
+  #usage {padding-bottom:56px}
+  .primary {min-width:186px;font-size:16px}
+  .intro {text-shadow:0 1px 7px #fff8}
+  .subtitle {color:#403032}
+  [data-theme=dark] .intro {text-shadow:0 1px 7px #0009}
+  [data-theme=dark] .subtitle {color:#f8e6e9}
+}
+@media(max-width:400px) {
+  .dreamers {inset:auto -3.5% 10%}
+  .dreamer {width:17vw}
+  #usage {padding-bottom:54px}
+}
+.sunny .lounger {clip-path:inset(0 0 18% 0)}
+@media(max-width:620px) {
+  #usage h2 {font-size:min(10vw,46px)}
+}

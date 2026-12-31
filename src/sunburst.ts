@@ -3,8 +3,8 @@ export function sunburst({x,y,dark}: {x:number,y:number,dark:boolean}) {
   const root = document.documentElement
   const reach = Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y))
   function shape(radius: number, turn: number, outside = false) {
-    const points = Array.from({length: 181}, (_, i) => {
-      const a = i * 2 * Math.PI / 180
+    const points = Array.from({length: 361}, (_, i) => {
+      const a = i * 2 * Math.PI / 360
       const r = radius * (1.14 + .13 * Math.cos(10*a))
       return `${(x + r*Math.cos(a+turn)).toFixed(2)}px ${(y + r*Math.sin(a+turn)).toFixed(2)}px`
     })
@@ -20,8 +20,8 @@ export function sunburst({x,y,dark}: {x:number,y:number,dark:boolean}) {
   root.style.setProperty('--sun-mid',shape(reach*.28,angle*.7))
   return {
     clip: [shape(0,0),shape(reach*1.04,angle)],
-    duration: 930,
-    easing: 'cubic-bezier(.45,0,.24,1)',
+    duration: 825,
+    easing: 'cubic-bezier(.42,.22,.58,.78)',
     reverse: false
   }
 }

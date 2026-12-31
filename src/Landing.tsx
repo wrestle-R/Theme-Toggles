@@ -1,3 +1,4 @@
+import { DayDreamers, type ThemeControls } from './Characters'
 import { ArrowUp, ArrowUpRight, CodeXml, Moon, Sun } from 'lucide-react'
 
 export const repo = 'https://github.com/wrestle-R/Theme-Toggles'
@@ -41,14 +42,14 @@ export function Landscape() {
   </svg>
 }
 
-type GuideProps = {
+type GuideProps = ThemeControls & {
   effects: {name:string, icon:React.ReactNode}[]
   index: number
   select: (index:number)=>void
   openCode: ()=>void
 }
 
-export function Guide({effects, index, select, openCode}: GuideProps) {
+export function Guide({effects, index, select, openCode, toggle, night}: GuideProps) {
   return <div className="guide">
     <section id="features">
       <h2 data-enter>Get a feel for the motion.</h2>
@@ -76,6 +77,7 @@ export function Guide({effects, index, select, openCode}: GuideProps) {
       </div>
     </section>
     <section id="usage">
+      <DayDreamers toggle={toggle} night={night}/>
       <div className="hand" data-enter role="group" aria-label="Choose a snippet">
         {effects.map(({name, icon},i) => (
           <button key={name} aria-label={`Select ${name} snippet`} aria-pressed={i===index}
