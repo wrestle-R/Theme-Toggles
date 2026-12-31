@@ -148,6 +148,9 @@ function App() {
               <span className="vents" aria-hidden="true">{Array.from({length: 13}, (_, i) => <i key={i}/>)}</span>
             </div>
             <div className="tray" ref={keys}>
+              <div className="sockets" aria-hidden="true">
+                {effects.map(effect => <i key={effect.name}/>)}
+              </div>
               {effects.map((effect, i) => (
                 <SkeuoKeyButton key={effect.name} className="key" tone={index === i ? 'accent' : 'neutral'}
                   aria-pressed={index === i} aria-keyshortcuts={String(i + 1)} onClick={event => play(i, event)}>
@@ -165,12 +168,10 @@ function App() {
               if (!sound) clack()
               setSound(!sound)
             }}>{sound ? <Volume2 /> : <VolumeX />}<span>Sound {sound ? 'on' : 'off'}</span></button>
-          <span className="separator" />
           <button className="code-link speed" title="Change animation speed"
             onClick={() => setSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}>
             <Gauge size={17} />{speed}× speed
           </button>
-          <span className="separator" />
           <Code effect={selected.name} openRef={code} />
         </div>
       </div>

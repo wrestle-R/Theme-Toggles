@@ -81,7 +81,6 @@ header {
 }
 .sound { padding: 0; width: 44px }
 .sound svg { width: 20px }
-.tool:active { transform: translateY(2px); box-shadow: inset 0 1px 4px #14141020 }
 kbd {
   display: inline-block;
   margin-inline: 2px;
@@ -233,7 +232,6 @@ kbd {
 }
 .code-link { font-weight: 550; color: var(--ink) }
 .code-link { gap: 7px; min-height: 44px; letter-spacing: inherit }
-.separator { width: 1px; height: 15px; background: var(--line) }
 
 
 dialog {
@@ -257,7 +255,6 @@ pre { background: var(--well); padding: 18px; margin: 12px 0 0; border-radius: 1
 @media (hover:hover) and (pointer:fine) {
   a:hover, .code-link:hover, .row button:hover { text-decoration: underline; text-underline-offset: .22em; text-decoration-color: currentColor }
   .tool:hover { text-decoration: none; filter: brightness(1.04) }
-  .tool:hover:not(:active), .deck .key:hover:not(:active) { transform: translateY(-1px) }
 }
 @media (max-width: 760px) {
   .panel { padding: 0 15px 16px }
@@ -300,7 +297,6 @@ pre { background: var(--well); padding: 18px; margin: 12px 0 0; border-radius: 1
   .reduced { display: block }
   .speed { display: none }
   .deck .key, .tool { transition: none }
-  .deck .key:active button, .deck .key:active, .deck .key:hover:not(:active), .tool:hover:not(:active), .tool:active { transform: none }
 }
 
 :root {
@@ -565,4 +561,71 @@ footer .brand {margin-right:auto}
 }
 @media (prefers-reduced-motion:reduce) {
   .stage::after {height:0}
+}
+
+/* Mechanical switches exposed as the caps lift. */
+.tray {position:relative}
+.sockets {
+  position:absolute;inset:6px;display:grid;grid-template-columns:inherit;gap:inherit;
+  pointer-events:none;
+}
+.sockets i {
+  display:grid;place-items:center;
+  border:4px solid #191816;border-radius:13px;
+  background:linear-gradient(140deg,#514e49,#292725);
+}
+.sockets i::before {
+  content:"";width:36%;aspect-ratio:1;border-radius:14%;
+  background:linear-gradient(#241618 0 0) center / 20% 68% no-repeat,
+    linear-gradient(#241618 0 0) center / 68% 20% no-repeat,
+    linear-gradient(120deg,#f75d8a,#f0246a);
+  border:6px ridge #797370;
+}
+@media (max-width:620px) {.sockets {inset:5px}}
+/* A recessed bezel, visible sidewall and a separate moving button face. */
+.tool,.details .code-link,.primary {
+  --wall:linear-gradient(100deg,#aaa59f,#ebe8e3 17%,#bab5ad 65%,#99948e);
+  --face:linear-gradient(170deg,#fff 5%,#f7f6f4 50%,#e7e4df);
+  --rim-light:#fff;
+  --rim-deep:#a5a19d;
+  --socket:#cfcac3;
+  --travel:4px;
+  position:relative; isolation:isolate;
+  border:0; border-radius:15px;
+  text-decoration:none;
+  background:var(--wall);
+  box-shadow:0 0 0 1px var(--rim-deep),0 0 0 3px var(--socket),inset 0 -1px 1px #3021185e;
+  font-weight:620;
+  padding-bottom:var(--travel);
+  transition:translate .14s var(--ease);
+}
+[data-theme=dark] :is(.tool,.details .code-link) {
+  --wall:linear-gradient(105deg,#191918,#444 17%,#2d2b2a 70%,#191919);
+  --face:linear-gradient(165deg,#514f4c,#292826);
+  --rim-light:#ffffff47;--rim-deep:#111;--socket:#343331;
+}
+:is(.tool,.details .code-link,.primary)::before {
+  content:"";position:absolute;inset:0 1px var(--travel);border-radius:inherit;
+  background:var(--face);z-index:-1;
+  box-shadow:inset 0 1.5px 1px var(--rim-light),inset 0 -1.5px 2px #26140520,inset 1px 0 2px var(--rim-light);
+}
+:is(.tool,.details .code-link,.primary):hover {translate:0 -1px; text-decoration:none}
+:is(.tool,.details .code-link,.primary):active {
+  translate:0 2px;--travel:1px;
+  box-shadow:0 0 0 1px var(--rim-deep),0 0 0 3px var(--socket),inset 0 2px 4px #0004;
+}
+.details {gap:17px;margin-top:36px}
+.details .code-link {padding-inline:15px;font-size:14px;border-radius:13px}
+.details .code-link[aria-pressed=true] {--face:linear-gradient(#ffe4a7,#f9c476);color:#0d0302}
+.tools {gap:16px}
+@media (max-width:620px) {
+  .tools {gap:11px}
+  .menu {margin-left:11px}
+  .details {gap:11px;margin-top:28px}
+  .details .code-link {font-size:12px;gap:5px;padding-inline:9px}
+  .details .code-link svg {width:15px}
+}
+@media (max-width:365px) {
+  .details .code-link {font-size:11px;padding-inline:6px}
+  .tools .tool,.menu {width:33px;height:34px}
 }
