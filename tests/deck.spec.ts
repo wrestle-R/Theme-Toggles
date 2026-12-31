@@ -1,7 +1,14 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const effects = ['Pixel', 'Radial', 'Curtain', 'Blinds', 'Diagonal', 'Wave']
+const groups = {
+  Classic: ['Pixel', 'Radial', 'Curtain', 'Blinds', 'Diagonal', 'Wave'],
+  Shapes: ['Spiral', 'Heart', 'Iris', 'Star', 'Sweep', 'Fan'],
+  Tiles: ['Dots', 'Checker', 'Hive', 'Weave', 'Domino', 'Dissolve'],
+  Fluid: ['Ink', 'Drip', 'Ripple', 'Bloom', 'Bubbles', 'Tide'],
+  Film: ['TV', 'Glitch', 'Tear', 'Flip', 'Slide', 'Tunnel'],
+  Depth: ['Parallax', 'Cube', 'Stack', 'Focus', 'Orbit', 'Zoom'],
+}
 
 async function theme(page: Page) {
   return page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
@@ -10,7 +17,7 @@ async function theme(page: Page) {
 async function reveal(page: Page) {
   await page.waitForFunction(() => document.getAnimations().some(a =>
     a instanceof CSSAnimation && a.effect instanceof KeyframeEffect &&
-    a.effect.getKeyframes().some(frame => frame.clipPath)
+    a.effect.getKeyframes().some(frame => frame.clipPath || frame.transform)
   ), undefined, {timeout: 2200})
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)))
 }
@@ -20,18 +27,51 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('heading', {level: 1})).toHaveText("Gaywin told me he'll make the Landing")
 })
 
-test('each key reveals the opposite theme in both directions', async ({page}) => {
+for (const [group, effects] of Object.entries(groups)) {
+  test(`${group} keys reveal the opposite theme in both directions`, async ({page}) => {
+    test.setTimeout(60_000)
+    await page.getByRole('button', {name: group, exact: true}).click()
+    const initial = await theme(page)
+    for (const name of effects) {
+      const key = page.getByRole('button', {name, exact: true})
+      await key.click()
+      await reveal(page)
+      await expect(key).toHaveAttribute('aria-pressed', 'true')
+      expect(await theme(page)).toBe('dark')
+      await key.press('Enter')
+      await reveal(page)
+      expect(await theme(page)).toBe(initial)
+    }
+  })
+}
+
+test('arrow keys wrap between groups without changing the theme', async ({page}) => {
   const initial = await theme(page)
-  for (const name of effects) {
-    const key = page.getByRole('button', {name, exact: true})
-    await key.click()
-    await reveal(page)
-    await expect(key).toHaveAttribute('aria-pressed', 'true')
-    expect(await theme(page)).toBe('dark')
-    await key.press('Enter')
-    await reveal(page)
-    expect(await theme(page)).toBe(initial)
-  }
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('button', {name: 'Depth'})).toBeFocused()
+  await page.keyboard.press('1')
+  await reveal(page)
+  await expect(page.getByRole('button', {name: 'Parallax'})).toHaveAttribute('aria-pressed', 'true')
+  expect(await theme(page)).toBe('dark')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('button', {name: 'Classic'})).toBeFocused()
+  expect(await theme(page)).toBe('dark')
+  await page.keyboard.press('2')
+  await reveal(page)
+  expect(await theme(page)).toBe(initial)
+})
+
+test('a pending reveal cannot select a key in a different group', async ({page}) => {
+  const wave = await page.getByRole('button', {name: 'Wave'}).elementHandle()
+  const shapes = await page.getByRole('button', {name: 'Shapes'}).elementHandle()
+  // Dispatch both clicks before the browser has captured the outgoing page.
+  await page.evaluate(([key, group]) => {
+    if (!(key instanceof HTMLButtonElement && group instanceof HTMLButtonElement)) throw Error('Missing buttons')
+    key.click()
+    group.click()
+  }, [wave, shapes])
+  await expect.poll(() => theme(page)).toBe('dark')
+  await expect(page.getByRole('button', {name: 'Spiral'})).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('quick shortcuts settle on the last choice and preserve tap count', async ({page}) => {
@@ -58,11 +98,14 @@ test('reduced motion and missing browser support still switch themes', async ({p
 })
 
 test('the deck fits narrow screens and both themes pass automated accessibility checks', async ({page}) => {
-  for (const width of [320, 390, 620, 621, 768, 1024, 1440]) {
+  for (const width of [320, 390, 620, 621, 681, 768, 821, 1024, 1440]) {
     await page.setViewportSize({width, height: 800})
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    for (const key of await page.getByRole('region').getByRole('button').all()) {
-      expect(await key.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight >= 44)).toBe(true)
+    for (const group of Object.keys(groups)) {
+      await page.getByRole('button', {name: group, exact: true}).click()
+      const clipped = await page.getByRole('region').getByRole('button').evaluateAll(keys =>
+        keys.filter(el => el.scrollWidth > el.clientWidth || el.clientHeight < 44).map(el => el.textContent))
+      expect(clipped, group + ' at ' + width).toEqual([])
     }
   }
   for (const state of ['light', 'dark', 'dialog']) {
@@ -76,38 +119,42 @@ test('the deck fits narrow screens and both themes pass automated accessibility 
   }
 })
 
-test('the JavaScript and CSS examples run on an independent page', async ({ page, context, browserName }) => {
-  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  const dialog = page.getByRole('dialog')
-  async function snippet() {
-    const source = await dialog.locator('code').innerText()
-    if (browserName === 'chromium') {
-      await dialog.getByRole('button', {name:'Copy'}).click()
-      await expect(dialog).toContainText('Copied')
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source)
+for (const [group, effects] of Object.entries(groups)) {
+  test(`${group} JavaScript and CSS examples run on an independent page`, async ({ page, context, browserName }) => {
+    await page.getByRole('button', {name: group, exact: true}).click()
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.emulateMedia({reducedMotion: 'reduce'})
+    const dialog = page.getByRole('dialog')
+    async function snippet() {
+      const source = await dialog.locator('code').innerText()
+      if (browserName === 'chromium') {
+        await dialog.getByRole('button', {name:'Copy'}).click()
+        await expect(dialog).toContainText('Copied')
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source)
+      }
+      return source
     }
-    return source
-  }
-  const example = await context.newPage()
-  for (const name of effects) {
-    await page.bringToFront()
-    await page.getByRole('button', {name, exact: true}).click()
-    await reveal(page)
-    await page.getByRole('button', {name:'View code'}).click()
-    const js = await snippet()
-    await dialog.getByRole('button', {name:'CSS'}).click()
-    const css = await snippet()
-    await page.keyboard.press('Escape')
-    await example.bringToFront()
-    await example.goto('about:blank#' + name)
-    await example.reload()
-    await example.setContent(`<style>${css} [data-theme=dark]{color-scheme:dark}</style>
-      <button id="toggle">Toggle</button><script>${js}</script>`)
-    await example.getByRole('button').click()
-    await reveal(example)
-    expect(await theme(example)).toBe('dark')
-  }
-})
+    const example = await context.newPage()
+    for (const name of effects) {
+      await page.bringToFront()
+      await page.getByRole('button', {name, exact: true}).click()
+      await page.getByRole('button', {name:'View code'}).click()
+      await expect(dialog.getByRole('heading')).toHaveText(name + ' transition')
+      const js = await snippet()
+      await dialog.getByRole('button', {name:'CSS'}).click()
+      const css = await snippet()
+      await page.keyboard.press('Escape')
+      await example.bringToFront()
+      await example.goto('about:blank#' + name)
+      await example.reload()
+      await example.setContent(`<style>${css} [data-theme=dark]{color-scheme:dark}</style>
+        <button id="toggle">Toggle</button><script>${js}</script>`)
+      await example.getByRole('button').click()
+      await reveal(example)
+      expect(await theme(example)).toBe('dark')
+    }
+  })
+}
 
 test.describe('touch input', () => {
   test.use({ hasTouch: true, viewport: {width: 390, height: 844} })
@@ -119,6 +166,8 @@ test.describe('touch input', () => {
     await expect.poll(() => theme(page)).toBe('dark')
     await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2)
     await expect(wave).toHaveAttribute('aria-pressed', 'true', {timeout: 1600})
+    // A duplicate native click can start a third transition after Wave is selected.
+    await page.waitForFunction(() => document.getAnimations().length === 0)
     expect(await theme(page)).toBe(initial)
   })
 })

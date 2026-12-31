@@ -6,49 +6,50 @@ import { Gauge, Volume2, VolumeX } from 'lucide-react'
 import { SkeuoKeyButton } from './ui/skeuo-key-button'
 import { Code } from './Code'
 import { clack } from './sound'
-import { glyphs } from './glyphs'
+import { banks, effectCount } from './banks'
 import { transition } from './transition'
-import { frames as pixel } from './effects/pixel'
-import { frames as radial } from './effects/radial'
-import { frames as curtain } from './effects/curtain'
-import { frames as blinds } from './effects/blinds'
-import { frames as diagonal } from './effects/diagonal'
-import { frames as wave } from './effects/wave'
 import './transition.css'
 import './style.css'
-
-const effects = [
-  { name: 'Pixel', frames: pixel, icon: glyphs.pixel },
-  { name: 'Radial', frames: radial, icon: glyphs.radial },
-  { name: 'Curtain', frames: curtain, icon: glyphs.curtain },
-  { name: 'Blinds', frames: blinds, icon: glyphs.blinds },
-  { name: 'Diagonal', frames: diagonal, icon: glyphs.diagonal },
-  { name: 'Wave', frames: wave, icon: glyphs.wave },
-]
 
 function App() {
   const [sound, setSound] = useState(false)
   const [speed, setSpeed] = useState(1)
-  const [index, setIndex] = useState(0)
+  const [{ bank, index }, setSelection] = useState({ bank: 0, index: 0 })
+  const skipReveal = useRef<(() => void) | undefined>(undefined)
+  const { effects } = banks[bank]
   const selected = effects[index]
   const keys = useRef<HTMLDivElement>(null)
+  const groups = useRef<HTMLDivElement>(null)
   const dark = useRef(false)
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault()
+        const next = (bank + (event.key === 'ArrowRight' ? 1 : -1) + banks.length) % banks.length
+        const button = groups.current?.querySelectorAll('button')[next]
+        button?.click()
+        button?.focus({preventScroll: true})
+      }
       if (/^[1-6]$/.test(event.key)) {
         keys.current?.querySelectorAll('button')[Number(event.key) - 1].click()
       }
     }
     // Some browsers send pointer events to <html> while a snapshot is on top.
     // The controls stay in place between themes, so their bounds still apply.
-    function onSnapshotRelease(event: PointerEvent) {
-      if (event.button !== 0 || !event.isPrimary || event.target !== document.documentElement || !document.documentElement.dataset.reveal) return
+    function onSnapshotRelease(event: PointerEvent | TouchEvent) {
+      if (event.target !== document.documentElement || !document.documentElement.dataset.reveal) return
+      // WebKit can send a native click to the underlying key after pointerup.
+      // Handle a tap once at touchend, where we can cancel that extra click.
+      if ('pointerType' in event && (event.pointerType === 'touch' || event.button !== 0 || !event.isPrimary)) return
+      if ('touches' in event && (event.touches.length || event.changedTouches.length !== 1)) return
+      const point = 'changedTouches' in event ? event.changedTouches[0] : event
       for (const control of document.querySelectorAll<HTMLElement>('header :is(a, button), main button:not(dialog button)')) {
         const box = control.getBoundingClientRect()
-        if (event.clientX >= box.left && event.clientX <= box.right &&
-            event.clientY >= box.top && event.clientY <= box.bottom) {
+        if (point.clientX >= box.left && point.clientX <= box.right &&
+            point.clientY >= box.top && point.clientY <= box.bottom) {
+          event.preventDefault()
           control.click()
           break
         }
@@ -56,11 +57,13 @@ function App() {
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerup', onSnapshotRelease)
+    document.addEventListener('touchend', onSnapshotRelease, { passive: false })
     return () => {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerup', onSnapshotRelease)
+      document.removeEventListener('touchend', onSnapshotRelease)
     }
-  }, [])
+  }, [bank])
 
   function play(i: number, event: React.MouseEvent<HTMLButtonElement>) {
     if (sound) clack()
@@ -69,10 +72,11 @@ function App() {
     const y = event.detail ? event.clientY : rect.top + rect.height / 2
     const next = !dark.current
     dark.current = next
-    transition(effects[i].frames, { dark: next, x, y, speed }, () => {
+    skipReveal.current = transition(effects[i].frames, { dark: next, x, y, speed }, () => {
       document.documentElement.dataset.theme = next ? 'dark' : 'light'
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#1c1c1b' : '#f6f5f0')
-      flushSync(() => setIndex(i))
+      // A group change can land before the browser finishes its snapshot.
+      flushSync(() => setSelection(current => current.bank === bank ? { bank, index: i } : current))
     })
   }
 
@@ -99,12 +103,22 @@ function App() {
       <section className="deck" data-sk-root="" aria-label="Theme transitions">
         <div className="panel">
           <div className="plate">
-            <span className="led" />Theme transitions
+            <span className="legend"><span className="led" />{effectCount} effects</span>
+            <div className="banks" ref={groups} role="group" aria-label="Effect groups">
+              {banks.map(({ name }, i) => (
+                <button key={name} type="button" aria-pressed={bank === i} onClick={() => {
+                  if (bank === i) return
+                  if (sound) clack()
+                  skipReveal.current?.()
+                  setSelection({ bank: i, index: 0 })
+                }}>{name}</button>
+              ))}
+            </div>
             <span className="vents" aria-hidden="true">{Array.from({length: 13}, (_, i) => <i key={i}/>)}</span>
           </div>
           <div className="tray" ref={keys}>
             {effects.map((effect, i) => (
-              <SkeuoKeyButton key={effect.name} className="key" tone={index === i ? 'accent' : 'neutral'}
+              <SkeuoKeyButton key={i} className="key" tone={index === i ? 'accent' : 'neutral'}
                 aria-pressed={index === i} aria-keyshortcuts={String(i + 1)} onClick={event => play(i, event)}>
                 <span aria-hidden="true" className="number">{i + 1}</span>
                 <svg viewBox="0 0 42 42" aria-hidden="true">{effect.icon}</svg>

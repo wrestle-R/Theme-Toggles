@@ -1,6 +1,8 @@
 # Theme Toggles
 
-Click a key or press 1 through 6 to switch the whole page between light and dark. Press the same key again to see the way back.
+Try 36 ways to switch the whole page between light and dark. Pick a group, then click a key or press 1 through 6. Press the same key again to see the way back.
+
+Use the left and right arrow keys to switch groups. Try **Depth** and press **1** for Parallax, or pick **Fluid** and press **3** for Ripple.
 
 ![Theme Toggles in light mode with the Pixel key selected](public/share.jpg)
 
