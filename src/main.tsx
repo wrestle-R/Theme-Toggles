@@ -128,6 +128,11 @@ function App() {
       <div className="hero">
         <div className="panorama" aria-hidden="true">
           <div className="sky-art"/>
+          <div className="clouds-near">
+            <div className="bank west"/>
+            <div className="bank east"/>
+            <div className="bank foreground"/>
+          </div>
           {Array.from({length:18}, (_,i) => <i key={i} style={{
             left: (i*37+3)%99+'%', top: 7+(i*43)%77+'%', animationDelay:-i*.43+'s'
           }}/>)}

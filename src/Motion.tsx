@@ -154,7 +154,9 @@ export function useMotion() {
       const progress = reduced.matches ? 0 : clamp((-stage.getBoundingClientRect().top-overflow)/travel)
       const p = progress*progress*(3-2*progress)
       const mobile = innerWidth < 740
-      panorama.style.setProperty('--zoom', String(1+p*.14))
+      panorama.style.setProperty('--zoom', String(1+p*.08))
+      panorama.style.setProperty('--lift', -p*8+'%')
+      panorama.style.setProperty('--spread', p*7+'vw')
       title.forEach((word,i) => {
         const side = i ? 1 : -1
         word.style.translate = `${side*p*68}vw ${-p*8}vh`

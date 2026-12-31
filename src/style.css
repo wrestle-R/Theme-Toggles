@@ -837,3 +837,48 @@ footer {padding:18px 0 3vw}
 @media(max-width:620px) {
   #usage h2 {font-size:min(10vw,46px)}
 }
+
+/* Separate overlapping banks let the skyline drift without moving the controls. */
+.clouds-near {
+  --cloud-art:url(/clouds-day.webp);
+  position:absolute;inset:0;translate:0 var(--lift,0%);
+}
+[data-theme=dark] .clouds-near {--cloud-art:url(/clouds-night.webp)}
+.bank {
+  position:absolute;bottom:-7%;width:130%;height:55%;
+  background:var(--cloud-art) center / 100% 100% no-repeat;
+}
+.west {
+  left:-15%;translate:calc(-1 * var(--spread,0px)) 0;
+  mask-image:linear-gradient(to right,black 25%,transparent 53%);
+  animation:westerly 19s ease-in-out infinite alternate;
+}
+.east {
+  right:-14%;translate:var(--spread,0px) 0;
+  mask-image:linear-gradient(to left,black 25%,transparent 52%);
+  animation:easterly 23s -8s ease-in-out infinite alternate;
+}
+.foreground {
+  left:-13%;bottom:-19%;height:48%;scale:-1 1;
+  animation:crosswind 14s -6s ease-in-out infinite alternate;
+}
+@keyframes westerly {
+  0% {transform:translate(-6%,3%)}
+  52% {transform:translate(0,-5%)}
+  100% {transform:translate(7%,0)}
+}
+@keyframes easterly {
+  from {transform:translate(-7%,-5%)}
+  55% {transform:translate(1%,1%)}
+  to {transform:translate(7%,-7%)}
+}
+@keyframes crosswind {
+  from {transform:translate(9%,7%)}
+  to {transform:translate(-7%,-6%)}
+}
+@media (max-width:740px) {
+  .bank {width:170%;height:36%}
+  .west {left:-23%}
+  .east {right:-23%}
+  .foreground {bottom:-13%;left:-30%}
+}
