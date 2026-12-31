@@ -548,10 +548,8 @@ article:not(.shown) .demo * {animation-play-state:paused}
   filter:drop-shadow(0 3px 9px #68203b30);
 
 }
-.sticker svg {width:100%;overflow:visible;animation:float 3.6s ease-in-out infinite alternate}
 .day {left:1.6%;rotate:-16deg}
 .night {right:1.6%;rotate:13deg}
-.night svg {animation-delay:-2.7s}
 @keyframes pop {from {opacity:0;transform:scale(.3) rotate(-30deg)}}
 @keyframes float {from {transform:translateY(-10%) rotate(-7deg)} to {transform:translateY(7%) rotate(7deg)}}
 @media (min-width:1000px) {
@@ -747,7 +745,6 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
 .sticker {pointer-events:auto;border-radius:50%;aspect-ratio:1;transition:scale .28s var(--ease)}
 .sticker:hover {scale:1.09}
 .sticker:active {scale:.9}
-.sticker svg {pointer-events:none;display:block}
 [data-sunburst][data-reveal]::view-transition-image-pair(root) {
   background:linear-gradient(130deg,#f0246a,#f9c476 45%,#fff8d9 62%,#f75d8a)
 }
@@ -816,7 +813,6 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
   border-radius:50%;
   transition:transform .36s var(--ease);
 }
-.dreamer svg {display:block;overflow:visible;width:100%}
 .dreamer:hover {transform:translateY(-7px) scale(1.08)}
 .dreamer:active {transform:scale(.94)}
 @media(max-width:940px) {
@@ -887,14 +883,30 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
   .foreground {bottom:-13%;left:-30%}
 }
 
-.inks {position:absolute}
 .dreamer {filter:drop-shadow(0 3px 1px #3a00221a)}
 
-.corona {transform-origin:110px 110px;animation:solar 100s linear infinite}
-.constellation {transform-origin:157px 90px;animation:shimmer 3.4s ease-in-out infinite alternate}
-.reflection {animation:drift 3.6s ease-in-out infinite alternate}
-.celestial-body {transform-origin:center;transition:transform .5s var(--ease)}
-.sticker:is(:hover,:focus-visible) .celestial-body {transform:rotate(14deg)}
-.dreamer:is(:hover,:focus-visible) .reflection {stroke-width:5}
-@keyframes solar {to {transform:rotate(360deg)}}
-@keyframes shimmer {to {transform:scale(.85);opacity:.66}}
+.solar-disc,.lunar-disc {
+  display:block;width:100%;aspect-ratio:1;pointer-events:none;
+  background:url(/celestial.webp) left center / 200% 100% no-repeat;
+  transition:filter .4s,rotate .6s var(--ease);
+}
+.lunar-disc {background-position:right center}
+.sticker span {animation:float 5.8s ease-in-out infinite alternate}
+.night span {animation-delay:-3s}
+.sticker:is(:hover,:focus-visible) span {filter:brightness(1.1) drop-shadow(0 0 14px #ffce8277);rotate:9deg}
+.dreamer {aspect-ratio:1.17;position:relative}
+.dreamer span {
+  position:absolute;top:0;left:8%;width:84%;
+  mask-image:linear-gradient(black 52%,transparent 84%);
+  transition:translate .6s var(--ease);
+}
+.dreamer:is(:hover,:focus-visible) span {translate:0 -8%}
+.dreamer .lunar-disc {rotate:24deg}
+.dreamer::after {
+  content:"";position:absolute;inset:40% -14% 0;
+  background:url(/clouds-day.webp) left top / 215% 100% no-repeat;
+  mask-image:radial-gradient(ellipse 50% 55%,#000 20%,transparent);
+  animation:drift 5s ease-in-out infinite alternate;
+}
+.dreamer:last-child::after {background-position:right top;animation-delay:-3s}
+[data-theme=dark] .dreamer::after {background-image:url(/clouds-night.webp)}
