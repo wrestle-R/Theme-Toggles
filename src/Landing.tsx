@@ -1,7 +1,7 @@
 import { effectCount } from './banks'
 import { Orbit, SoundKeys, SpeedDial, Stillness } from './FeatureArt'
 import { DayDreamers, type ThemeControls } from './Characters'
-import { ArrowUp, ArrowUpRight, CodeXml } from 'lucide-react'
+import { ArrowUp, CodeXml } from 'lucide-react'
 
 export const repo = 'https://github.com/wrestle-R/Theme-Toggles'
 
@@ -55,27 +55,27 @@ type GuideProps = ThemeControls & {
 export function Guide({picker, effects, index, play, openCode, toggle, night}: GuideProps) {
   return <div className="guide">
     <section id="features">
-      <h2 data-enter>Get a feel for the motion.</h2>
+      <h2 data-enter>How it works</h2>
       <div className="grid">
         <article className="dial-card" data-enter>
           <SpeedDial/>
           <h3>Slow it down</h3>
-          <p>Watch a transition at half or quarter speed to see where the motion starts and how it settles.</p>
+          <p>Watch the transition at half or quarter speed to see how it starts and settles.</p>
         </article>
         <article className="piano-card" data-enter>
           <SoundKeys/>
-          <h3>Play it by ear</h3>
-          <p>Each key has a mechanical click. Turn on sound and play the deck with number keys 1 through 6.</p>
+          <h3>Hear each key</h3>
+          <p>Turn on sound for a mechanical click. Press 1 through 6 to try each effect.</p>
         </article>
         <article className="eclipse-card" data-enter>
           <Orbit/>
-          <h3>Try the return trip</h3>
-          <p>Hit the same key twice to see how it feels going from light to dark and back again.</p>
+          <h3>Switch back</h3>
+          <p>Press the same key again to see the transition in the other direction.</p>
         </article>
         <article className="bars-card" data-enter>
           <Stillness/>
           <h3>Skip the animation</h3>
-          <p>The theme switches instantly if you prefer reduced motion or your browser doesn’t support View Transitions.</p>
+          <p>Themes switch instantly with reduced motion or in browsers without View Transitions.</p>
         </article>
       </div>
     </section>
@@ -93,8 +93,8 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
         ))}
       </div>
       <div data-enter>
-        <h2>Take your pick.</h2>
-        <p>Play a card to switch themes. Found a favorite? Grab the JavaScript and CSS for your own switch.</p>
+        <h2>Pick a transition</h2>
+        <p>Select a card to preview the effect, then copy the JavaScript and CSS for your site.</p>
         <button className="primary" onClick={event => { event.currentTarget.focus(); openCode() }}>
           <CodeXml size={21}/> Get {effects[index].name} code
         </button>
@@ -115,15 +115,13 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
         </div>
         <div>
           <h3>Project</h3>
-          <a href={repo}>GitHub <ArrowUpRight size={15}/></a>
-          <a href={repo+'/issues'}>Report an issue <ArrowUpRight size={15}/></a>
+          <a href={repo}>GitHub</a>
+          <a href={repo+'/issues'}>Report an issue</a>
           <a href="#top">Back to top <ArrowUp size={15}/></a>
         </div>
       </div>
       <a data-enter className="wordmark" href="#top" aria-label="Theme Toggles home">
-        {Array.from('Theme Toggles',(letter,i)=>
-          <span key={i} style={{'--order':i} as React.CSSProperties}>{letter===' ' ? <img src="/mark.svg" alt=""/> : letter}</span>
-        )}
+        Theme<img src="/mark.svg" alt=""/>Toggles
       </a>
     </footer>
   </div>
