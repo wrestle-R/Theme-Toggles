@@ -1,5 +1,6 @@
+import { Orbit, SoundKeys, SpeedDial, Stillness } from './FeatureArt'
 import { DayDreamers, type ThemeControls } from './Characters'
-import { ArrowUp, ArrowUpRight, CodeXml, Moon, Sun } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, CodeXml } from 'lucide-react'
 
 export const repo = 'https://github.com/wrestle-R/Theme-Toggles'
 
@@ -54,23 +55,23 @@ export function Guide({effects, index, select, openCode, toggle, night}: GuidePr
     <section id="features">
       <h2 data-enter>Get a feel for the motion.</h2>
       <div className="grid">
-        <article data-enter>
-          <div className="demo dial" aria-hidden="true"><span>¼×</span><span>½×</span><span>1×</span></div>
+        <article className="dial-card" data-enter>
+          <SpeedDial/>
           <h3>Slow it down</h3>
           <p>Watch a transition at half or quarter speed to see where the motion starts and how it settles.</p>
         </article>
-        <article data-enter>
-          <div className="demo piano" aria-hidden="true">{Array.from('123456',n=><kbd key={n}>{n}</kbd>)}</div>
+        <article className="piano-card" data-enter>
+          <SoundKeys/>
           <h3>Play it by ear</h3>
           <p>Each key has a mechanical click. Turn on sound and play the deck with number keys 1 through 6.</p>
         </article>
-        <article data-enter>
-          <div className="demo eclipse" aria-hidden="true"><Sun/><Moon/></div>
+        <article className="eclipse-card" data-enter>
+          <Orbit/>
           <h3>Try the return trip</h3>
           <p>Hit the same key twice to see how it feels going from light to dark and back again.</p>
         </article>
-        <article data-enter>
-          <div className="demo bars" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i}/>)}</div>
+        <article className="bars-card" data-enter>
+          <Stillness/>
           <h3>Skip the animation</h3>
           <p>The theme switches instantly if you prefer reduced motion or your browser doesn’t support View Transitions.</p>
         </article>

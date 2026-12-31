@@ -408,33 +408,72 @@ h1 {
 .guide h2 {font-size:clamp(44px,5.5vw,84px);line-height:1;letter-spacing:-.048em;font-weight:770}
 #features h2 {text-align:center;margin-bottom:36px}
 .grid {display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
-article {grid-column:span 2; border-radius:28px; border:1px solid var(--line); background:var(--paper); padding:32px; overflow:hidden}
+article {
+  grid-column:span 2; border-radius:28px; padding:30px 32px; overflow:hidden;
+  color:var(--copy);position:relative;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 13%,var(--glow),transparent 65%),var(--stock);
+  border:1px solid color-mix(in srgb,var(--copy) 10%,transparent);
+}
+article::before {
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.16;
+  background:radial-gradient(var(--copy) .85px,transparent 1px) 0 0 / 6px 6px;
+  mask-image:linear-gradient(to bottom,#000,transparent 57%);
+}
+.dial-card {--stock:#ffcd82;--glow:#fff4bf;--copy:#41171c}
+.piano-card {--stock:#ff9db6;--glow:#ffd8de;--copy:#481329}
+.eclipse-card {--stock:#32142e;--glow:#8b2955;--copy:#fff2db}
+.bars-card {--stock:#ffe6dc;--glow:#fff5ca;--copy:#51132a}
+[data-theme=dark] .dial-card {--stock:#3b2016;--glow:#95502a;--copy:#ffebcf}
+[data-theme=dark] .piano-card {--stock:#501531;--glow:#992c59;--copy:#ffe2ea}
+[data-theme=dark] .bars-card {--stock:#40121f;--glow:#8f3341;--copy:#ffebdb}
+.grid article p {color:var(--copy);font-size:17px;line-height:1.45}
 article:first-child,article:last-child {grid-column:span 3}
 article:nth-child(even) {transition-delay:90ms}
 h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 .guide p {font-size:18px;line-height:1.5;color:var(--muted);letter-spacing:-.02em;max-width:46ch}
 .demo {height:155px;display:flex;align-items:center;justify-content:center;gap:8px}
-.dial span {font:700 clamp(32px,5vw,70px) var(--display);letter-spacing:-.07em;animation:pulse 4s infinite; padding:0 .15em}
-.dial span:nth-child(2) {animation-delay:1.33s}
-.dial span:last-child {animation-delay:2.66s}
-.piano {gap:0;transform:rotate(-8deg)}
-.piano kbd {text-align:center;font-size:19px;padding:12px 0;width:15%;border-radius:10px;box-shadow:0 5px var(--line),0 8px 10px #1112;animation:tap 3s infinite}
+article:not(.shown) .demo * {animation-play-state:paused}
+.demo {position:relative}
+.dial svg,.eclipse>svg:last-child {height:100%;max-width:100%;overflow:visible}
+.needle {transform-origin:150px 136px;animation:tick 6s infinite cubic-bezier(.4,1.55,.55,1)}
+@keyframes tick {0%,23%,100% {rotate:-57deg} 33%,55% {rotate:0deg} 65%,88% {rotate:57deg}}
+.piano>div {
+  width:min(100%,340px);display:flex;gap:4px;rotate:-7deg;
+  background:#31122a;border-radius:15px;padding:7px 6px 12px;translate:0 10px;
+  box-shadow:0 0 0 4px #fff6e1,0 4px 0 4px #9b3152;
+}
+.piano kbd {
+  text-align:center;font-size:19px;padding:12px 0;flex:1;margin:0;
+  background:#fff7e7;color:#371025;border:none;
+  border-radius:9px;box-shadow:0 5px #dba781;animation:tap 3s infinite;
+}
 .piano kbd:nth-child(2) {animation-delay:.2s}
 .piano kbd:nth-child(3) {animation-delay:.4s}
 .piano kbd:nth-child(4) {animation-delay:.6s}
 .piano kbd:nth-child(5) {animation-delay:.8s}
 .piano kbd:last-child {animation-delay:1s}
-.eclipse svg {width:114px;height:114px;padding:24px;border-radius:50%;background:#f9c476;color:#371920;stroke-width:1.5;animation:orbit 4s infinite alternate}
-.eclipse svg+svg {background:#2a1828;color:#f75d8a;margin-left:-28px;animation-direction:alternate-reverse}
-.bars i {height:72%;width:4%;border-radius:20px;background:linear-gradient(#f9c476,#f0246a);animation:equalize 2s ease-in-out infinite alternate}
-.bars i:nth-child(2n) {animation-delay:-1s}
-.bars i:nth-child(3n) {animation-delay:-.5s}
-.bars i:nth-child(5n) {animation-delay:-1.6s}
+.piano svg {position:absolute;top:10%;left:10%;fill:#f0246a;rotate:12deg;animation:chime 3s infinite}
+.piano svg:nth-child(2) {top:0;left:48%;rotate:-15deg;animation-delay:-2s}
+.piano svg:nth-child(3) {top:76%;left:81%;rotate:-16deg;animation-delay:-1s}
+@keyframes chime {0%,100% {translate:0 3px;opacity:.4} 50% {translate:4px -8px;opacity:1}}
+.satellite {animation:crossing 6s ease-in-out infinite alternate}
+@keyframes crossing {0%,10% {translate:25px} 90%,100% {translate:-60px}}
+.eclipse .lucide {position:absolute;left:5%;top:20%;fill:#f9c476;stroke-width:1;animation:glint 3s infinite}
+.eclipse .lucide:nth-child(2) {left:84%;top:65%;animation-delay:-1.2s}
+.eclipse .lucide:nth-child(3) {left:74%;top:2%;width:15px;animation-delay:-2s}
+.eclipse .lucide:nth-child(4) {left:21%;top:80%;width:16px;animation-delay:-2.7s}
+.eclipse .lucide:nth-child(5) {left:6%;top:57%;width:10px;animation-delay:-1s}
+.bars {gap:clamp(4px,.6vw,10px)}
+.bars i {width:3%;border-radius:20px;background:linear-gradient(#ff9d42,#f0246a);animation:equalize 1.5s ease-in-out infinite alternate}
+.bars span {
+  position:absolute;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:86px;height:86px;border-radius:50%;background:#39152c;
+  border:5px solid #fff6d9;box-shadow:0 3px #b82c58;rotate:8deg;
+}
+.bars span::before,.bars span::after {content:"";height:34px;width:10px;background:#ffdb89;border-radius:4px}
 @keyframes arrive {from {opacity:0;transform:translateY(22px)}}
 @keyframes drift {to {translate:-8px 2px}}
-@keyframes tap {10% {transform:translateY(5px);background:#f75d8a;color:#0d0302} 22% {transform:none}}
-@keyframes pulse {15% {color:var(--accent);transform:scale(1.14)} 34% {color:var(--ink);transform:none}}
-@keyframes orbit {to {transform:translateY(-15px) rotate(30deg)}}
+@keyframes tap {10% {transform:translateY(5px);background:#f75d8a;box-shadow:0 1px #dba781} 22% {transform:none;background:#fff7e7}}
 @keyframes equalize {to {transform:scaleY(.18)}}
 @media (prefers-reduced-motion:no-preference) {
   [data-enter] {opacity:0;translate:0 38px;transition:opacity .7s,translate .9s var(--ease)}
