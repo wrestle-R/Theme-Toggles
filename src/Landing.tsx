@@ -1,5 +1,5 @@
 import { effectCount } from './banks'
-import { Orbit, SoundKeys, SpeedDial, Stillness } from './FeatureArt'
+import { Valley } from './Valley'
 import { DayDreamers, type ThemeControls } from './Characters'
 import { ArrowUp, CodeXml } from 'lucide-react'
 
@@ -9,20 +9,20 @@ export function Brand() {
   return <a href="#top" className="brand"><img src="/mark.svg" width="40" height="32" alt="" />Theme Toggles</a>
 }
 
-export function Landscape() {
+export function Landscape({prefix = 'hero'}: {prefix?: string}) {
   return <svg viewBox="0 0 160 84" aria-hidden="true">
     <defs>
-      <linearGradient id="sky" x2="0" y2="1">
+      <linearGradient id={prefix+"-sky"} x2="0" y2="1">
         <stop stopColor="var(--sky)"/><stop offset="1" stopColor="var(--horizon)"/>
       </linearGradient>
-      <linearGradient id="sun" x2=".25" y2="1">
+      <linearGradient id={prefix+"-sun"} x2=".25" y2="1">
         <stop stopColor="#fff7d9"/><stop offset="1" stopColor="#f9c476"/>
       </linearGradient>
-      <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <filter id={prefix+"-shadow"} x="-40%" y="-40%" width="180%" height="180%">
         <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#271900" floodOpacity=".34"/>
       </filter>
     </defs>
-    <rect width="160" height="84" fill="url(#sky)"/>
+    <rect width="160" height="84" fill={`url(#${prefix}-sky)`}/>
     <g className="clouds" fill="white">
       <path d="M69 39q0-7 9-7 3-14 15-9 10-17 23 1 9-1 11 8 8 0 9 7Z"/>
       <path d="M127 17q1-5 7-5 5-11 12-1 7 0 8 6Z"/>
@@ -33,8 +33,8 @@ export function Landscape() {
     <path fill="var(--far)" d="M0 58Q30 35 74 56T160 37V84H0"/>
     <path fill="var(--mid)" d="M0 66Q50 81 92 56T160 54V84H0"/>
     <path fill="var(--near)" d="M0 54Q39 37 91 66T160 60V84H0"/>
-    <g filter="url(#shadow)" className="orb">
-      <circle cx="42" cy="42" r="33" fill="url(#sun)" stroke="#fff0c7" strokeWidth="2"/>
+    <g filter={`url(#${prefix}-shadow)`} className="orb">
+      <circle cx="42" cy="42" r="33" fill={`url(#${prefix}-sun)`} stroke="#fff0c7" strokeWidth="2"/>
       <g className="moon">
         <circle cx="42" cy="42" r="34" fill="#faf9ee"/>
         <path fill="#dadce4" d="M24 15a34 34 0 0 0 45 47A34 34 0 0 1 24 15"/>
@@ -54,31 +54,6 @@ type GuideProps = ThemeControls & {
 
 export function Guide({picker, effects, index, play, openCode, toggle, night}: GuideProps) {
   return <div className="guide">
-    <section id="features">
-      <h2 data-enter>How it works</h2>
-      <div className="grid">
-        <article className="dial-card" data-enter>
-          <SpeedDial/>
-          <h3>Slow it down</h3>
-          <p>Watch the transition at half or quarter speed to see how it starts and settles.</p>
-        </article>
-        <article className="piano-card" data-enter>
-          <SoundKeys/>
-          <h3>Hear each key</h3>
-          <p>Turn on sound for a mechanical click. Press 1 through 6 to try each effect.</p>
-        </article>
-        <article className="eclipse-card" data-enter>
-          <Orbit/>
-          <h3>Switch back</h3>
-          <p>Press the same key again to see the transition in the other direction.</p>
-        </article>
-        <article className="bars-card" data-enter>
-          <Stillness/>
-          <h3>Skip the animation</h3>
-          <p>Themes switch instantly with reduced motion or in browsers without View Transitions.</p>
-        </article>
-      </div>
-    </section>
     <section id="usage">
       <DayDreamers toggle={toggle} night={night}/>
       <div className="card-groups" data-enter>{picker}</div>
@@ -101,7 +76,6 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
       </div>
     </section>
     <footer>
-      <div className="footer-sky" aria-hidden="true"><div/><div/></div>
       <div className="foot-links" data-enter>
         <div>
           <Brand/>
@@ -110,7 +84,6 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
         <div>
           <h3>Explore</h3>
           <a href="#playground">Playground</a>
-          <a href="#features">Features</a>
           <a href="#usage">Snippets</a>
         </div>
         <div>
@@ -120,9 +93,15 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
           <a href="#top">Back to top <ArrowUp size={15}/></a>
         </div>
       </div>
-      <a data-enter className="wordmark" href="#top" aria-label="Theme Toggles home">
-        Theme<img src="/mark.svg" alt=""/>Toggles
-      </a>
+      <div className="alpine">
+        <Valley/>
+        <button className="wordmark" aria-label="Theme Toggles · switch the valley theme" aria-pressed={night}
+          title={`Play ${effects[index].name}`} onClick={event => play(index, event)}>
+          <span>Theme</span>
+          <span className="landscape"><Landscape prefix="valley"/></span>
+          <span>Toggles</span>
+        </button>
+      </div>
     </footer>
   </div>
 }

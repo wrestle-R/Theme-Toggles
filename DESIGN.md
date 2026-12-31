@@ -18,6 +18,6 @@ The sky changes through a two-layer sunburst centered on the press. Each numbere
 
 ## Illustration
 
-Three cloud layers frame the painted sky. Use the same cloud tint in the opening, playground, card picker and footer. Keep the center clear for the heading and controls. Both pairs of sun and moon controls use the same SVG linework. The pair beside the code button rises on hover or keyboard focus.
+Three cloud layers frame the painted sky. Use the same cloud tint in the opening and playground. Keep the center clear for the heading and controls. Both pairs of sun and moon controls use the same SVG linework. The pair beside the code button rises on hover or keyboard focus.
 
-The guide illustrations demonstrate speed, sound, switching back and reduced motion. Keep the surrounding area clear so visitors can follow the moving parts. With reduced motion enabled, hold the illustrations still, disable the sticky scroll sequence and switch themes instantly.
+The footer expands the landscape in the headline switch into an alpine valley. Its switch plays the selected transition at the current speed. The cable car follows the slope of the wire, and its windows light up at night. With reduced motion enabled, hold the car still, disable the sticky scroll sequence and switch themes instantly.

@@ -1,0 +1,74 @@
+.alpine {
+  --air:#bfd9e5;
+  --glow:#ffe9c0;
+  --peak:#7898ac;
+  --mist:#e5ecdc;
+  --snow:#fbfcf3;
+  --ridge:#65869b;
+  --hill:#41677d;
+  --wood:#2d5268;
+  --pine:#1c3c50;
+  --front:#102b3b;
+  --glass:#243b4b;
+  --cable:#233a48;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  height:max(37.5vw,306px);
+  background:linear-gradient(var(--paper),var(--air) 40%,var(--glow) 62%,var(--hill) 93%);
+}
+[data-theme=dark] .alpine {
+  --air:#203752;
+  --glow:#577990;
+  --peak:#304e6d;
+  --mist:#7594ac;
+  --snow:#a2bdd2;
+  --ridge:#2a455f;
+  --hill:#223a51;
+  --wood:#182e44;
+  --pine:#102335;
+  --front:#091621;
+  --glass:#ffda89;
+  --cable:#0a1d30;
+}
+.valley {
+  position:absolute; bottom:0; left:50%; translate:-50% 0;
+  width:max(100%,816px); height:auto; pointer-events:none;
+}
+.valley-moon,.constellation,[data-theme=dark] .setting-sun {display:none}
+[data-theme=dark] :is(.valley-moon,.constellation) {display:block}
+.mist {opacity:.6}
+.carriage {transform:translate(565px,282.5px)}
+.wordmark {
+  position:relative;
+  display:flex;align-items:center;justify-content:center;gap:.15em;
+  font:730 9.45vw/1 var(--display);
+  letter-spacing:-.055em;
+  margin:max(4.5vw,40px) auto 0;
+  min-height:44px;
+}
+.wordmark .landscape {pointer-events:none}
+.wordmark:is(:hover,:focus-visible) .landscape {transform:rotate(-5deg) scale(1.06)}
+@media (prefers-reduced-motion:no-preference) {
+  .carriage {animation:ride 24s -6s ease-in-out alternate infinite}
+  .cabin {animation:sway 4s ease-in-out alternate infinite}
+  .mist {animation:float-mist 22s ease-in-out alternate infinite}
+  .wordmark > span:not(.landscape) {transition:translate .4s var(--ease)}
+  .wordmark:is(:hover,:focus-visible) > span:first-child {translate:-.08em 0}
+  .wordmark:is(:hover,:focus-visible) > span:last-child {translate:.08em 0}
+}
+/* The car rides the cable y = 226 + x/10. */
+@keyframes ride {
+  from {transform:translate(294px,255.4px)}
+  to {transform:translate(1146px,340.6px)}
+}
+@keyframes sway {from {rotate:-3deg} to {rotate:3deg}}
+@keyframes float-mist {to {translate:-58px 0}}
+@media(max-width:816px) {
+  .carriage {animation-name:short-ride}
+  .wordmark {font-size:9.8vw;margin-top:clamp(34px,12vw,42px)}
+}
+@keyframes short-ride {
+  from {transform:translate(515px,277.5px)}
+  to {transform:translate(925px,318.5px)}
+}

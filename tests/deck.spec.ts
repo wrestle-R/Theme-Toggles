@@ -174,24 +174,28 @@ test.describe('touch input', () => {
   })
 })
 
-test('sound is opt-in and half speed doubles the animation duration', async ({page}) => {
+test('sound is opt-in and the speed button changes the actual reveal duration', async ({page}) => {
   const sound = page.getByRole('button', {name: 'Key sounds'})
   await expect(sound).toHaveAttribute('aria-pressed', 'false')
   await sound.click()
   await expect(sound).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', {name: '1× speed'}).click()
-  await expect(page.getByRole('button', {name: '0.5× speed'})).toBeVisible()
-  // Measure the reveal itself. Snapshot preparation can take longer than the animation.
-  const duration = page.evaluate(() => new Promise<number>(resolve => {
-    function onEnd(event: AnimationEvent) {
-      if (event.animationName !== 'reveal-theme') return
-      document.removeEventListener('animationend', onEnd)
-      resolve(event.elapsedTime)
-    }
-    document.addEventListener('animationend', onEnd)
-  }))
-  await page.keyboard.press('1')
-  expect(await duration).toBe(1)
+  const speed = page.getByRole('button', {name: /× speed$/})
+  await expect(speed).toHaveText('1× speed')
+  for (const [rate, seconds] of [[0.5, 1], [0.25, 2], [2, 0.25], [1, 0.5]]) {
+    await speed.click()
+    await expect(speed).toHaveText(`${rate}× speed`)
+    // Measure the reveal itself. Snapshot preparation can take longer than the animation.
+    const duration = page.evaluate(() => new Promise<number>(resolve => {
+      function onEnd(event: AnimationEvent) {
+        if (event.animationName !== 'reveal-theme') return
+        document.removeEventListener('animationend', onEnd)
+        resolve(event.elapsedTime)
+      }
+      document.addEventListener('animationend', onEnd)
+    }))
+    await page.keyboard.press('1')
+    expect(await duration).toBe(seconds)
+  }
 })
 
 test('the landscape preserves the selected snippet through a theme switch', async ({ page }) => {
@@ -207,11 +211,37 @@ test('the landscape preserves the selected snippet through a theme switch', asyn
   await expect(cta).toBeFocused()
 })
 
-test('mobile navigation jumps to the guide', async ({ page }) => {
+test('the footer switch plays the selected effect without losing the selection', async ({page}) => {
+  await page.keyboard.press('4')
+  await reveal(page)
+  const toggle = page.getByRole('button', {name: /switch the valley theme/})
+  await toggle.click()
+  await reveal(page)
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', {name: 'Get Blinds code'})).toBeVisible()
+  await page.emulateMedia({reducedMotion: 'reduce'})
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})
+
+test('scrolling to either end keeps the artwork against the viewport edge', async ({page}) => {
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('none')
+  await page.mouse.wheel(0, 5000)
+  await expect.poll(() => page.locator('footer').evaluate(el =>
+    Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1)
+  await page.mouse.wheel(0, -5000)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  expect(await page.locator('.panorama').evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(0, 0)
+})
+
+test('mobile navigation goes straight to the snippet picker', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const menu = page.getByRole('button', { name: 'Navigation' })
+  await expect(page.getByRole('heading', {name:'How it works'})).toHaveCount(0)
+  await expect(page.locator('a[href="#features"]')).toHaveCount(0)
   await menu.click()
-  await page.getByRole('link', { name: 'How to use' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Snippets' }).click()
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#usage')).toBeInViewport()
 })
@@ -277,9 +307,9 @@ test('the opening hands off to the same switch and can be skipped', async ({ pag
   await page.reload()
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-opening','playing')
-  const toggle = await page.locator('.landscape').elementHandle()
+  const toggle = await page.locator('.hero .landscape').elementHandle()
   await expect(root).not.toHaveAttribute('data-opening',/.+/)
-  expect(await toggle!.evaluate(el => el === document.querySelector('.landscape'))).toBe(true)
+  expect(await toggle!.evaluate(el => el === document.querySelector('.hero .landscape'))).toBe(true)
   await page.reload()
   await expect(root).toHaveAttribute('data-opening','playing')
   await page.keyboard.press('Escape')

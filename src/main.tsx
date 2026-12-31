@@ -16,6 +16,8 @@ import { transition } from './transition'
 import './transition.css'
 import './style.css'
 
+const speeds = [1, 0.5, 0.25, 2]
+
 function App() {
   useOpening()
   useMotion()
@@ -23,7 +25,8 @@ function App() {
   const [night, setNight] = useState(false)
   const code = useRef<()=>void>(()=>{})
   const [sound, setSound] = useState(false)
-  const [speed, setSpeed] = useState(1)
+  const [speedIndex, setSpeedIndex] = useState(0)
+  const speed = speeds[speedIndex]
   const [{ bank, index }, setSelection] = useState({ bank: 0, index: 0 })
   const skipReveal = useRef<(() => void) | undefined>(undefined)
   const { effects } = banks[bank]
@@ -126,7 +129,7 @@ function App() {
       <button className="tool menu" aria-label="Navigation" aria-expanded={menu} aria-controls="links" onClick={()=>setMenu(!menu)}>
         {menu ? <X size={19}/> : <Menu size={19}/>}
       </button>
-      <nav id="links" className={menu ? 'open' : ''} onClick={()=>setMenu(false)}><a href="#playground">Playground</a><a href="#features">Features</a><a href="#usage">How to use</a></nav>
+      <nav id="links" className={menu ? 'open' : ''} onClick={()=>setMenu(false)}><a href="#playground">Playground</a><a href="#usage">Snippets</a></nav>
       <div className="tools">
         <button className="tool sound" aria-label="Dark mode" aria-pressed={night} onClick={e=>play(index,e,true)}>
           {night ? <Sun/> : <Moon/>}
@@ -182,8 +185,8 @@ function App() {
               if (!sound) clack()
               setSound(!sound)
             }}>{sound ? <Volume2 /> : <VolumeX />}<span>Sound {sound ? 'on' : 'off'}</span></button>
-          <button className="code-link speed" title="Change animation speed"
-            onClick={() => setSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}>
+          <button className="code-link speed" title="Cycle speed through 1×, 0.5×, 0.25× and 2×"
+            onClick={() => setSpeedIndex(i => (i + 1) % speeds.length)}>
             <Gauge size={17} />{speed}× speed
           </button>
           <Code effect={selected.name} openRef={code} />
