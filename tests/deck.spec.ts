@@ -170,13 +170,15 @@ test('scroll lifts the keycaps and rewinding returns them to their sockets', asy
   await expect.poll(async () => (await pixel.boundingBox())!.y).toBeCloseTo(top,0)
 })
 
-test('choosing a snippet on a phone updates the deck without switching theme', async ({page}) => {
+test('each mobile card plays its transition and updates the deck and snippet', async ({page}) => {
   await page.setViewportSize({width: 360, height: 740})
   const initial = await theme(page)
   await page.locator('#usage').scrollIntoViewIfNeeded()
-  for (const name of effects) {
+  for (const [i,name] of effects.entries()) {
     const card = page.getByRole('button', {name: 'Select ' + name + ' snippet'})
     await card.click()
+    await reveal(page)
+    expect(await theme(page)).toBe(i % 2 ? initial : 'dark')
     await expect(card).toHaveAttribute('aria-pressed','true')
     await expect(page.getByRole('button', {name, exact:true})).toHaveAttribute('aria-pressed','true')
   }

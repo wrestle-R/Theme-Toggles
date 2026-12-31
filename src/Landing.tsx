@@ -46,11 +46,11 @@ export function Landscape() {
 type GuideProps = ThemeControls & {
   effects: {name:string, icon:React.ReactNode}[]
   index: number
-  select: (index:number)=>void
+  play: (index:number, event:React.MouseEvent<HTMLButtonElement>)=>void
   openCode: ()=>void
 }
 
-export function Guide({effects, index, select, openCode, toggle, night}: GuideProps) {
+export function Guide({effects, index, play, openCode, toggle, night}: GuideProps) {
   return <div className="guide">
     <section id="features">
       <h2 data-enter>Get a feel for the motion.</h2>
@@ -82,7 +82,7 @@ export function Guide({effects, index, select, openCode, toggle, night}: GuidePr
       <div className="hand" data-enter role="group" aria-label="Choose a snippet">
         {effects.map(({name, icon},i) => (
           <button key={name} aria-label={`Select ${name} snippet`} aria-pressed={i===index}
-            onClick={()=>select(i)} style={{'--i':i} as React.CSSProperties}>
+            onClick={event=>play(i,event)} style={{'--i':i} as React.CSSProperties}>
             <span>{i+1}</span>
             <svg viewBox="0 0 42 42" aria-hidden="true">{icon}</svg>
             <strong>{name}</strong>
@@ -91,7 +91,7 @@ export function Guide({effects, index, select, openCode, toggle, night}: GuidePr
       </div>
       <div data-enter>
         <h2>Take your pick.</h2>
-        <p>Choose a transition and grab its JavaScript and CSS. All you need is a button with the ID <code>toggle</code> and your two color palettes.</p>
+        <p>Play a card to switch themes. Found a favorite? Grab the JavaScript and CSS for your own switch.</p>
         <button className="primary" onClick={event => { event.currentTarget.focus(); openCode() }}>
           <CodeXml size={21}/> Get {effects[index].name} code
         </button>

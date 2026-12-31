@@ -1,6 +1,6 @@
 # Theme Toggles
 
-The playground is the landing page. The two pairs of illustrated characters and the switches in the headline and header change the theme while preserving the selected snippet. Choosing a card below the features updates the selected key without switching the theme.
+The playground is the landing page. The two pairs of illustrated characters and the switches in the headline and header change the theme while preserving the selected snippet. Each card plays the same transition as its corresponding key and selects its code.
 
 ## Color and type
 
