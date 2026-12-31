@@ -1,0 +1,73 @@
+import { useRef, useState } from 'react'
+import { Check, CodeXml, Copy, X } from 'lucide-react'
+import css from './transition.css?raw'
+import run from './transition.js?raw'
+
+const files = import.meta.glob('./effects/*.js', { query: '?raw', import: 'default', eager: true })
+
+export function Code({ effect }: { effect: string }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [tab, setTab] = useState<'JavaScript' | 'CSS'>('JavaScript')
+  const [result, setResult] = useState('')
+  const js = `// Load this script after a <button id="toggle">.
+// Add the CSS from the other tab and your [data-theme] colors.
+${files['./effects/' + effect.toLowerCase() + '.js']}
+${run}
+const button = document.getElementById('toggle')
+const root = document.documentElement
+let dark = root.dataset.theme === 'dark'
+button.addEventListener('click', event => {
+  dark = !dark
+  const next = dark
+  const rect = button.getBoundingClientRect()
+  const x = event.detail ? event.clientX : rect.left + rect.width / 2
+  const y = event.detail ? event.clientY : rect.top + rect.height / 2
+  transition(frames, { dark: next, x, y }, () => {
+    root.dataset.theme = next ? 'dark' : 'light'
+  })
+})`.replaceAll('export function', 'function')
+  const content = tab === 'CSS' ? css : js
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(content)
+      setResult('Copied')
+    } catch {
+      const code = dialog.current?.querySelector('code')
+      if (code) window.getSelection()?.selectAllChildren(code)
+      setResult('Copy selection manually')
+    }
+  }
+
+  return <>
+    <button className="code-link" onClick={() => {
+      setTab('JavaScript')
+      setResult('')
+      dialog.current?.showModal()
+    }}><CodeXml size={17} />View code</button>
+    <dialog ref={dialog} aria-labelledby="code-title" onClick={event => {
+      if (event.target === dialog.current) dialog.current?.close()
+    }}>
+      <div className="modal">
+        <div className="row">
+          <h2 id="code-title">{effect} transition</h2>
+          <button aria-label="Close code" onClick={() => dialog.current?.close()}><X size={22} /></button>
+        </div>
+        <div className="row">
+          {(['JavaScript','CSS'] as const).map(name =>
+            <button key={name} aria-pressed={name === tab} onClick={() => {
+              setTab(name)
+              setResult('')
+              dialog.current?.querySelector('pre')?.scrollTo(0, 0)
+            }}>{name}</button>
+          )}
+          <button className="copy" onClick={copy}>
+            {result === 'Copied' ? <Check size={16} /> : <Copy size={16} />}
+            <span aria-live="polite">{result || 'Copy'}</span>
+          </button>
+        </div>
+        <pre tabIndex={0}><code>{content}</code></pre>
+      </div>
+    </dialog>
+  </>
+}
