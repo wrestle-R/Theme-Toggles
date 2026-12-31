@@ -41,7 +41,14 @@ export function Landscape() {
   </svg>
 }
 
-export function Guide({effect, openCode}: {effect:string, openCode:()=>void}) {
+type GuideProps = {
+  effects: {name:string, icon:React.ReactNode}[]
+  index: number
+  select: (index:number)=>void
+  openCode: ()=>void
+}
+
+export function Guide({effects, index, select, openCode}: GuideProps) {
   return <div className="guide">
     <section id="features">
       <h2 data-enter>Get a feel for the motion.</h2>
@@ -49,12 +56,12 @@ export function Guide({effect, openCode}: {effect:string, openCode:()=>void}) {
         <article data-enter>
           <div className="demo dial" aria-hidden="true"><span>¼×</span><span>½×</span><span>1×</span></div>
           <h3>Slow it down</h3>
-          <p>Click the speed control to watch each frame at half or quarter speed. One more click gets you back to full speed.</p>
+          <p>Watch a transition at half or quarter speed to see where the motion starts and how it settles.</p>
         </article>
         <article data-enter>
           <div className="demo piano" aria-hidden="true">{Array.from('123456',n=><kbd key={n}>{n}</kbd>)}</div>
           <h3>Play it by ear</h3>
-          <p>Turn on key sounds and press 1 through 6. Each key gives you a little mechanical click as the page changes.</p>
+          <p>Each key has a mechanical click. Turn on sound and play the deck with number keys 1 through 6.</p>
         </article>
         <article data-enter>
           <div className="demo eclipse" aria-hidden="true"><Sun/><Moon/></div>
@@ -64,19 +71,27 @@ export function Guide({effect, openCode}: {effect:string, openCode:()=>void}) {
         <article data-enter>
           <div className="demo bars" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i}/>)}</div>
           <h3>Skip the animation</h3>
-          <p>Prefer less movement? The switch is instant when reduced motion is on or your browser lacks View Transitions.</p>
+          <p>The theme switches instantly if you prefer reduced motion or your browser doesn’t support View Transitions.</p>
         </article>
       </div>
     </section>
     <section id="usage">
-      <div data-enter>
-        <h2>Make it yours.</h2>
-        <p>Add a button with the ID <code>toggle</code>. Set your light and dark colors, then paste in the CSS and JavaScript for your favorite effect.</p>
-        <button className="primary" onClick={event => { event.currentTarget.focus(); openCode() }}><CodeXml size={19}/> Get {effect} code</button>
+      <div className="hand" data-enter role="group" aria-label="Choose a snippet">
+        {effects.map(({name, icon},i) => (
+          <button key={name} aria-label={`Select ${name} snippet`} aria-pressed={i===index}
+            onClick={()=>select(i)} style={{'--i':i} as React.CSSProperties}>
+            <span>{i+1}</span>
+            <svg viewBox="0 0 42 42" aria-hidden="true">{icon}</svg>
+            <strong>{name}</strong>
+          </button>
+        ))}
       </div>
-      <div className="sample" data-enter>
-        <div><i/><i/><i/>index.html</div>
-        <pre>{'<button id="toggle">\n  Switch theme\n</button>\n\n'}<b>{'<style>'}</b>{'\n  [data-theme="light"] {\n    background: white;\n    color: black;\n  }\n  [data-theme="dark"] {\n    background: black;\n    color: white;\n  }\n'}<b>{'</style>'}</b></pre>
+      <div data-enter>
+        <h2>Take your pick.</h2>
+        <p>Choose a transition and grab its JavaScript and CSS. All you need is a button with the ID <code>toggle</code> and your two color palettes.</p>
+        <button className="primary" onClick={event => { event.currentTarget.focus(); openCode() }}>
+          <CodeXml size={21}/> Get {effects[index].name} code
+        </button>
       </div>
     </section>
     <footer data-enter><Brand/><a href={repo}>GitHub <ArrowUpRight size={16}/></a><a href="#top">Back to top <ArrowUp size={16}/></a></footer>

@@ -176,7 +176,7 @@ function App() {
         </div>
       </div>
       </div>
-      <Guide effect={selected.name} openCode={()=>code.current()}/>
+      <Guide effects={effects} index={index} select={setIndex} openCode={()=>code.current()}/>
     </main>
   </>
 }
