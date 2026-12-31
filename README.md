@@ -1,5 +1,7 @@
 # Theme Toggles
 
+The logo unfolds into the playground on first visit and reload. Tap, scroll or press a key to skip the opening.
+
 Tap a sun or moon, or use the illustrated switch to change themes without changing your selected effect. Click a key or press 1 through 6 to switch the whole page between light and dark. Press the same key again to see the way back.
 
 ![Theme Toggles in light mode with the Pixel key selected](public/share.jpg)
