@@ -189,7 +189,7 @@ test('each mobile card plays its transition and updates the deck and snippet', a
 
 test('the sun and moon switch themes from the hero and snippet picker', async ({page}) => {
   const initial = await theme(page)
-  for (const [i, name] of ['Sun','Moon','Sun in shades','Sleeping moon'].entries()) {
+  for (const [i, name] of ['Sun','Moon','Horizon Sun','Horizon Moon'].entries()) {
     const button = page.getByRole('button', {name:new RegExp('^'+name+' · switch')})
     if (i%2) await button.press('Enter')
     else await button.click()

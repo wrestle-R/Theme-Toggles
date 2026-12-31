@@ -545,18 +545,15 @@ article:not(.shown) .demo * {animation-play-state:paused}
   width:min(14.5vw,248px);
   position:absolute;
   top:48%;
-  filter:drop-shadow(0 2px 1px #33001a24) drop-shadow(0 8px 9px #45112212);
+  filter:drop-shadow(0 3px 9px #68203b30);
   animation:pop .8s .18s cubic-bezier(.2,1.4,.4,1) both;
 }
 .sticker svg {width:100%;overflow:visible;animation:float 3.6s ease-in-out infinite alternate}
 .day {left:1.6%;rotate:-16deg}
 .night {right:1.6%;rotate:13deg;animation-delay:.28s}
 .night svg {animation-delay:-2.7s}
-.eyes {transform-box:fill-box; transform-origin:center;animation:blink 4.6s infinite}
-.night .eyes {animation-delay:-2s}
 @keyframes pop {from {opacity:0;transform:scale(.3) rotate(-30deg)}}
 @keyframes float {from {transform:translateY(-10%) rotate(-7deg)} to {transform:translateY(7%) rotate(7deg)}}
-@keyframes blink {0%,42%,46%,100% {scale:1} 44% {scale:1 .06}}
 @media (min-width:1000px) {
   .deck {width:min(64vw,860px)}
 }
@@ -805,15 +802,8 @@ footer {padding:18px 0 3vw}
   transition:transform .36s var(--ease);
 }
 .dreamer svg {display:block;overflow:visible;width:100%}
-.sunny {rotate:-9deg}
-.sleepy {rotate:7deg}
-.lounger {transform-origin:50% 75%;animation:doze 3s ease-in-out infinite alternate}
-.sleepy .lounger {animation-delay:-2s}
 .dreamer:hover {transform:translateY(-7px) scale(1.08)}
 .dreamer:active {transform:scale(.94)}
-.zzz {animation:snooze 2.9s infinite}
-@keyframes doze {to {transform:translateY(6px) rotate(5deg)}}
-@keyframes snooze {0%,100% {opacity:0} 40% {opacity:1} 100% {transform:translate(-8px,-18px)}}
 @media(max-width:940px) {
   .dreamers {inset:auto -2% 3%}
   .dreamer {width:14vw}
@@ -833,7 +823,6 @@ footer {padding:18px 0 3vw}
   .dreamer {width:17vw}
   #usage {padding-bottom:54px}
 }
-.sunny .lounger {clip-path:inset(0 0 18% 0)}
 @media(max-width:620px) {
   #usage h2 {font-size:min(10vw,46px)}
 }
@@ -884,9 +873,13 @@ footer {padding:18px 0 3vw}
 }
 
 .inks {position:absolute}
-.happy-eyes {display:none}
-.sticker:is(:hover,:focus-visible,:active) .eyes {display:none}
-.sticker:is(:hover,:focus-visible,:active) .happy-eyes {display:block}
-.buddy {transform-origin:172px 68px;animation:twirl 3.2s ease-in-out infinite alternate}
-@keyframes twirl {from {transform:translate(-3px,1px) rotate(-12deg)} to {transform:translate(2px,-6px) rotate(8deg)}}
 .dreamer {filter:drop-shadow(0 3px 1px #3a00221a)}
+
+.corona {transform-origin:110px 110px;animation:solar 100s linear infinite}
+.constellation {transform-origin:157px 90px;animation:shimmer 3.4s ease-in-out infinite alternate}
+.reflection {animation:drift 3.6s ease-in-out infinite alternate}
+.celestial-body {transform-origin:center;transition:transform .5s var(--ease)}
+.sticker:is(:hover,:focus-visible) .celestial-body {transform:rotate(14deg)}
+.dreamer:is(:hover,:focus-visible) .reflection {stroke-width:5}
+@keyframes solar {to {transform:rotate(360deg)}}
+@keyframes shimmer {to {transform:scale(.85);opacity:.66}}
