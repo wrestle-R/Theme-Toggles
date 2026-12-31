@@ -1,5 +1,5 @@
 import { Brand, Guide, Landscape, repo, ScrollCue } from './Landing'
-import { Ribbon, useMotion } from './Motion'
+import { SwitchField, useMotion } from './Motion'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -129,9 +129,10 @@ function App() {
         </a>
       </div>
     </header>
+    <SwitchField/>
     <main>
       <div className="hero" id="playground">
-        <Ribbon/>
+
         <div className="intro">
           <h1 aria-label="Theme Toggles">Theme <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/></button> Toggles</h1>
           <p className="subtitle">Six playful transitions for light and dark mode.<br/>Try them here, then copy the code for your site.</p>

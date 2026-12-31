@@ -16,7 +16,6 @@
   --ink: #0d0302;
   --muted: #66645f;
   --accent: #b40949;
-  --dot: #39311e10;
   --line: #c9c8bf;
   --tool: #fff;
   --tool-end: #eeede8;
@@ -34,7 +33,6 @@
   --ink: #faf9f2;
   --muted: #b3b2ac;
   --accent: #f75d8a;
-  --dot: #f8f6e912;
   --line: #52524f;
   --tool: #40403d;
   --tool-end: #31312e;
@@ -43,9 +41,9 @@
 }
 * { box-sizing: border-box }
 body, p, h1, h2 { margin: 0 }
-body {
-  background: radial-gradient(var(--dot) .8px, transparent .95px) center / 16px 16px;
-}
+.field,.cursor {width:100%;height:100%;position:fixed;inset:0;pointer-events:none}
+.cursor {z-index:10}
+main {position:relative}
 button, a { color: inherit; -webkit-tap-highlight-color: transparent }
 button {
   background: none;
@@ -366,7 +364,6 @@ nav a:hover::after { transform:scaleX(1) }
   align-items:center;
   text-align:center;
 }
-.ribbon { position:absolute; inset:0; height:100%; width:100%; z-index:-1; pointer-events:none; animation: fade 1.1s both }
 .intro { animation: arrive .9s .06s var(--ease) both }
 h1,h2,h3 { font-family:var(--display); text-wrap:balance }
 h1 {
@@ -421,11 +418,6 @@ h1 {
   animation:fade .8s .65s both;
 }
 .cue svg {animation: bob 1.6s ease-in-out infinite alternate}
-.guide {
-  background:linear-gradient(var(--paper),transparent 15%,transparent 85%,var(--paper)),
-    repeating-linear-gradient(120deg,transparent 0 13px,color-mix(in srgb,var(--ink) 4%,transparent) 13px 14px),var(--paper);
-  border-top:1px solid var(--line);
-}
 .guide section,footer {width:min(1080px,89%);margin:auto}
 .guide section {padding-block:clamp(76px,10vw,140px)}
 .guide h2 {font-size:clamp(44px,5.5vw,84px);line-height:1;letter-spacing:-.03em;font-weight:720}
@@ -453,7 +445,7 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 .bars i:nth-child(2n) {animation-delay:-1s}
 .bars i:nth-child(3n) {animation-delay:-.5s}
 .bars i:nth-child(5n) {animation-delay:-1.6s}
-#usage {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9%;border-top:1px solid var(--line)}
+#usage {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9%}
 #usage p {margin:22px 0 32px}
 .primary {display:inline-flex;align-items:center;gap:10px;background:linear-gradient(#ffa9ba,#f75d8a);color:#0d0302;font-weight:700;padding:16px 24px;border-radius:16px;box-shadow:inset 0 1px 2px #fff9,0 4px #b52e49,0 8px 14px #b52e4933;transition:transform .2s}
 .primary:hover {transform:translateY(-2px)}
@@ -466,10 +458,8 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 .sample pre {background:transparent;box-shadow:none;padding:10px 0 0;font-size:14px}
 .sample b {color:#f75d8a}
 footer,footer a {display:flex;align-items:center;gap:6px}
-footer {padding:44px 0;border-top:1px solid var(--line);gap:30px}
+footer {padding:44px 0;gap:30px}
 footer .brand {margin-right:auto}
-.trail {position:fixed;z-index:10;width:13px;height:13px;pointer-events:none;background:#f0246a;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%)}
-.trail:nth-child(even) {background:#f9c476}
 @keyframes arrive {from {opacity:0;transform:translateY(22px)}}
 @keyframes fade {from {opacity:0}}
 @keyframes drift {to {translate:-8px 2px}}
@@ -519,7 +509,6 @@ footer .brand {margin-right:auto}
 @media (prefers-reduced-motion:reduce) {
   :root {scroll-behavior:auto}
   *,*::before,*::after {transition:none!important;animation:none!important}
-  .ribbon {opacity:.6}
 }
 .menu {display:none}
 @media (max-width:740px) {
