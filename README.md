@@ -1,6 +1,6 @@
 # Theme Toggles
 
-Use the illustrated switch to change themes without changing your selected effect. Click a key or press 1 through 6 to switch the whole page between light and dark. Press the same key again to see the way back.
+Tap a sun or moon, or use the illustrated switch to change themes without changing your selected effect. Click a key or press 1 through 6 to switch the whole page between light and dark. Press the same key again to see the way back.
 
 ![Theme Toggles in light mode with the Pixel key selected](public/share.jpg)
 
