@@ -1,3 +1,4 @@
+import { comet } from './comet'
 import { useEffect, useRef } from 'react'
 
 const colors = ['#f0246a','#f75d8a','#f9c476','#915f06']
@@ -11,7 +12,7 @@ export function SwitchField() {
     const bg = field.current!, fg = cursor.current!
     const ctx = bg.getContext('2d')!, pen = fg.getContext('2d')!
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-    const tail: {x:number, y:number, time:number}[] = []
+    const trail = comet(pen)
     const switches = new Map<number, number>()
     let x = -500, y = -500, w = 0, h = 0, frame = 0, dirty = true
     function wake() {
@@ -33,11 +34,11 @@ export function SwitchField() {
       if (reduce.matches || event.pointerType !== 'mouse') return
       x = event.clientX
       y = event.clientY
-      tail.push({x,y,time:performance.now()})
+      trail.move(x,y,event.type==='pointerdown')
       dirty = true
       wake()
     }
-    function leave() { x = y = -500; wake() }
+    function leave() { x = y = -500; dirty = true; wake() }
     function paintField() {
       const cell = w < 650 ? 76 : 105
       const offset = reduce.matches ? 0 : scrollY*.29
@@ -93,29 +94,13 @@ export function SwitchField() {
       if (dirty || switches.size) paintField()
       dirty = false
       pen.clearRect(0,0,w,h)
-      while (tail.length && (reduce.matches || now-tail[0].time>390)) tail.shift()
-      // Sample by distance so quick swipes and slow gestures both leave a trail.
-      let gap = 0
-      for (let i=tail.length-1; i>0; i--) {
-        const a = tail[i], b = tail[i-1]
-        const length = Math.hypot(a.x-b.x,a.y-b.y)
-        if (length>Math.max(260,w*.4)) break
-        for (; gap<length; gap+=2) {
-          const f = gap/length
-          const age = clamp((now-a.time+(a.time-b.time)*f)/390)
-          pen.fillStyle = `hsl(${335+65*age} 94% ${54+18*age}%)`
-          pen.globalAlpha = 1-age*age
-          pen.beginPath()
-          pen.arc(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f+age*age*14,7*(1-age),0,2*Math.PI)
-          pen.fill()
-        }
-        gap-=length
-      }
-      if (tail.length || (switches.size && x<0)) wake()
+      if (reduce.matches) trail.reset()
+      if (trail.paint(now) || (switches.size && x<0)) wake()
     }
     function scroll() { dirty = true; wake() }
     resize()
     window.addEventListener('pointermove',move)
+    window.addEventListener('pointerdown',move)
     document.addEventListener('pointerleave',leave)
     window.addEventListener('resize',resize)
     window.addEventListener('scroll',scroll)
@@ -123,6 +108,7 @@ export function SwitchField() {
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('pointermove',move)
+      window.removeEventListener('pointerdown',move)
       document.removeEventListener('pointerleave',leave)
       window.removeEventListener('resize',resize)
       window.removeEventListener('scroll',scroll)
