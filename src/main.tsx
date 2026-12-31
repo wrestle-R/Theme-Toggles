@@ -1,8 +1,10 @@
+import { Brand, Guide, Landscape, repo, ScrollCue } from './Landing'
+import { Ribbon, useMotion } from './Motion'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { MarkGithubIcon } from '@primer/octicons-react'
-import { Gauge, Volume2, VolumeX } from 'lucide-react'
+import { Gauge, Menu, X, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { SkeuoKeyButton } from './ui/skeuo-key-button'
 import { Code } from './Code'
 import { clack } from './sound'
@@ -26,7 +28,21 @@ const effects = [
   { name: 'Wave', frames: wave, icon: glyphs.wave },
 ]
 
+function switchFrames({x,y}: {x:number,y:number}) {
+  return {
+    clip: [`inset(${y-24}px ${innerWidth-x-46}px ${innerHeight-y-24}px ${x-46}px round 50vmax)`,
+      'inset(-30vmax -30vmax -30vmax -30vmax round 50vmax)'],
+    duration: 820,
+    easing: 'cubic-bezier(.7,0,.15,1)',
+    reverse: false
+  }
+}
+
 function App() {
+  useMotion()
+  const [menu, setMenu] = useState(false)
+  const [night, setNight] = useState(false)
+  const code = useRef<()=>void>(()=>{})
   const [sound, setSound] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [index, setIndex] = useState(0)
@@ -43,85 +59,120 @@ function App() {
     }
     // Some browsers send pointer events to <html> while a snapshot is on top.
     // The controls stay in place between themes, so their bounds still apply.
+    // WebKit can also deliver a native click to the control after this fallback.
+    let forwarded: HTMLElement | undefined
+    function clearForwarded() { forwarded = undefined }
+    function guardClick(event: MouseEvent) {
+      if (!event.isTrusted || !event.detail || !forwarded) return
+      if (event.composedPath().includes(forwarded)) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      clearForwarded()
+    }
     function onSnapshotRelease(event: PointerEvent) {
       if (event.button !== 0 || !event.isPrimary || event.target !== document.documentElement || !document.documentElement.dataset.reveal) return
       for (const control of document.querySelectorAll<HTMLElement>('header :is(a, button), main button:not(dialog button)')) {
         const box = control.getBoundingClientRect()
         if (event.clientX >= box.left && event.clientX <= box.right &&
             event.clientY >= box.top && event.clientY <= box.bottom) {
+          forwarded = control
           control.click()
           break
         }
       }
     }
     document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', clearForwarded, true)
+    document.addEventListener('click', guardClick, true)
     document.addEventListener('pointerup', onSnapshotRelease)
     return () => {
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', clearForwarded, true)
+      document.removeEventListener('click', guardClick, true)
       document.removeEventListener('pointerup', onSnapshotRelease)
     }
   }, [])
 
-  function play(i: number, event: React.MouseEvent<HTMLButtonElement>) {
+  function play(i: number, event: React.MouseEvent<HTMLButtonElement>, signature = false) {
     if (sound) clack()
     const rect = event.currentTarget.getBoundingClientRect()
     const x = event.detail ? event.clientX : rect.left + rect.width / 2
     const y = event.detail ? event.clientY : rect.top + rect.height / 2
     const next = !dark.current
     dark.current = next
-    transition(effects[i].frames, { dark: next, x, y, speed }, () => {
+    transition(signature ? switchFrames : effects[i].frames, { dark: next, x, y, speed }, () => {
       document.documentElement.dataset.theme = next ? 'dark' : 'light'
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#1c1c1b' : '#f6f5f0')
-      flushSync(() => setIndex(i))
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#000000' : '#ffffff')
+      flushSync(() => { setNight(next); setIndex(i) })
     })
   }
 
   return <>
-    <header>
-      <div className="brand"><img src="/mark.svg" width="44" height="32" alt="" />Theme Toggles</div>
+    <header id="top" onKeyDown={e=>{
+      if (e.key === 'Escape' && menu) {
+        setMenu(false)
+        document.querySelector<HTMLButtonElement>('.menu')?.focus()
+      }
+    }} onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false)}}>
+      <Brand/>
+      <button className="tool menu" aria-label="Navigation" aria-expanded={menu} aria-controls="links" onClick={()=>setMenu(!menu)}>
+        {menu ? <X size={19}/> : <Menu size={19}/>}
+      </button>
+      <nav id="links" className={menu ? 'open' : ''} onClick={()=>setMenu(false)}><a href="#playground">Playground</a><a href="#features">Features</a><a href="#usage">How to use</a></nav>
       <div className="tools">
-        <button className="tool sound" aria-label="Key sounds" title={sound ? 'Mute keys' : 'Enable key sounds'}
-          aria-pressed={sound} onClick={() => {
-            if (!sound) clack()
-            setSound(!sound)
-          }}>{sound ? <Volume2 /> : <VolumeX />}</button>
-        <a className="tool" href="https://github.com/wrestle-R/Theme-Toggles" aria-label="GitHub repository">
+        <button className="tool sound" aria-label="Dark mode" aria-pressed={night} onClick={e=>play(index,e,true)}>
+          {night ? <Sun/> : <Moon/>}
+        </button>
+        <a className="tool" href={repo} aria-label="GitHub repository">
           <MarkGithubIcon size={19} /><span>GitHub</span>
         </a>
       </div>
     </header>
     <main>
-      <h1>Gaywin told me he'll<br /> make the <em>Landing<svg viewBox="0 0 340 22" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M2 19Q82 -4 246 4Q317 7 337 14C340 16 338 17 334 17Q178 3 8 22Q1 23 2 19Z" />
-      </svg></em></h1>
-      <p className="instruction"><span>Click a key or press <kbd>1</kbd> to <kbd>6</kbd></span><span className="touch">Tap a key</span> to switch themes.</p>
-      <p className="reduced">Reduced motion is on. Themes switch instantly.</p>
-      <section className="deck" data-sk-root="" aria-label="Theme transitions">
-        <div className="panel">
-          <div className="plate">
-            <span className="led" />Theme transitions
-            <span className="vents" aria-hidden="true">{Array.from({length: 13}, (_, i) => <i key={i}/>)}</span>
-          </div>
-          <div className="tray" ref={keys}>
-            {effects.map((effect, i) => (
-              <SkeuoKeyButton key={effect.name} className="key" tone={index === i ? 'accent' : 'neutral'}
-                aria-pressed={index === i} aria-keyshortcuts={String(i + 1)} onClick={event => play(i, event)}>
-                <span aria-hidden="true" className="number">{i + 1}</span>
-                <svg viewBox="0 0 42 42" aria-hidden="true">{effect.icon}</svg>
-                {effect.name}
-              </SkeuoKeyButton>
-            ))}
-          </div>
+      <div className="hero" id="playground">
+        <Ribbon/>
+        <div className="intro">
+          <h1 aria-label="Theme Toggles">Theme <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/></button> Toggles</h1>
+          <p className="subtitle">Six playful transitions for light and dark mode.<br/>Try them here, then copy the code for your site.</p>
         </div>
-      </section>
-      <div className="details">
-        <button className="code-link speed" title="Change animation speed"
-          onClick={() => setSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}>
-          <Gauge size={17} />{speed}× speed
-        </button>
-        <span className="separator" />
-        <Code effect={selected.name} />
+        <p className="reduced">Reduced motion is on. Themes switch instantly.</p>
+        <section className="deck" data-sk-root="" aria-label="Theme transitions">
+          <div className="panel">
+            <div className="plate">
+              <span className="led" />Theme transitions
+              <span className="vents" aria-hidden="true">{Array.from({length: 13}, (_, i) => <i key={i}/>)}</span>
+            </div>
+            <div className="tray" ref={keys}>
+              {effects.map((effect, i) => (
+                <SkeuoKeyButton key={effect.name} className="key" tone={index === i ? 'accent' : 'neutral'}
+                  aria-pressed={index === i} aria-keyshortcuts={String(i + 1)} onClick={event => play(i, event)}>
+                  <span aria-hidden="true" className="number">{i + 1}</span>
+                  <svg viewBox="0 0 42 42" aria-hidden="true">{effect.icon}</svg>
+                  {effect.name}
+                </SkeuoKeyButton>
+              ))}
+            </div>
+          </div>
+        </section>
+        <div className="details">
+          <button className="code-link sound" aria-label="Key sounds" title={sound ? 'Mute keys' : 'Enable key sounds'}
+            aria-pressed={sound} onClick={() => {
+              if (!sound) clack()
+              setSound(!sound)
+            }}>{sound ? <Volume2 /> : <VolumeX />}<span>Sound {sound ? 'on' : 'off'}</span></button>
+          <span className="separator" />
+          <button className="code-link speed" title="Change animation speed"
+            onClick={() => setSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}>
+            <Gauge size={17} />{speed}× speed
+          </button>
+          <span className="separator" />
+          <Code effect={selected.name} openRef={code} />
+        </div>
+        <p className="instruction"><span>Click a key or press <kbd>1</kbd> to <kbd>6</kbd></span><span className="touch">Tap a key</span> to switch themes.</p>
+        <ScrollCue/>
       </div>
+      <Guide effect={selected.name} openCode={()=>code.current()}/>
     </main>
   </>
 }
