@@ -2,7 +2,7 @@ import { OpeningMark, useOpening } from './Opening'
 import { sunburst } from './sunburst'
 import { Brand, Guide, Landscape, repo } from './Landing'
 import { Characters } from './Characters'
-import { SwitchField, useMotion } from './Motion'
+import { useMotion } from './Motion'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -95,7 +95,7 @@ function App() {
     document.documentElement.toggleAttribute('data-sunburst',signature)
     skipReveal.current = transition(signature ? sunburst : effects[i].frames, { dark: next, x, y, speed }, () => {
       document.documentElement.dataset.theme = next ? 'dark' : 'light'
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#000000' : '#ffffff')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#101820' : '#faf9f5')
       flushSync(() => {
         setNight(next)
         // A group change can land while the browser captures the outgoing page.
@@ -136,7 +136,6 @@ function App() {
         </a>
       </div>
     </header>
-    <SwitchField/>
     <main>
       <div className="stage" id="playground">
       <div className="hero">
@@ -147,9 +146,6 @@ function App() {
             <div className="bank east"/>
             <div className="bank foreground"/>
           </div>
-          {Array.from({length:18}, (_,i) => <i key={i} style={{
-            left: (i*37+3)%99+'%', top: 7+(i*43)%77+'%', animationDelay:-i*.43+'s'
-          }}/>)}
         </div>
         <Characters toggle={e=>play(index,e,true)} night={night}/>
 

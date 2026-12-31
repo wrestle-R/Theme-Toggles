@@ -12,37 +12,49 @@
   src: url("@fontsource-variable/anybody/files/anybody-latin-wght-normal.woff2") format("woff2");
 }
 :root {
-  --paper: #fff;
-  --ink: #0d0302;
-  --muted: #66645f;
-  --accent: #b40949;
-  --line: #c9c8bf;
-  --tool: #fff;
-  --tool-end: #eeede8;
-  --well: #e6e5df;
-  --ring: #2173c0;
-  --ease: cubic-bezier(.23, 1, .32, 1);
+  --display: Anybody, sans-serif;
+  --paper: #faf9f5;
+  --ink: #182734;
+  --muted: #485966;
+  --accent: #af471c;
+  --line: #d5d5ce;
+  --tool: #fffefa;
+  --tool-end: #eae8e1;
+  --well: #efeee9;
+  --ring: #98501d;
+  --sky: #7bafc9;
+  --horizon: #ffedc5;
+  --far: #92a6a5;
+  --mid: #57778a;
+  --near: #26465b;
+  --cloud-tone: hue-rotate(210deg) saturate(.39);
   font-family: Commissioner, sans-serif;
   color: var(--ink);
   background: var(--paper);
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  --ease: cubic-bezier(.23, 1, .32, 1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #000;
-  --ink: #faf9f2;
-  --muted: #b3b2ac;
-  --accent: #f75d8a;
-  --line: #52524f;
-  --tool: #40403d;
-  --tool-end: #31312e;
-  --well: #131311;
-  --ring: #86caff;
+  --paper: #101820;
+  --ink: #f5f2e9;
+  --muted: #c3cdd4;
+  --accent: #ffa875;
+  --line: #43515d;
+  --tool: #404c57;
+  --tool-end: #26323c;
+  --well: #0b1219;
+  --ring: #ffb686;
+  --sky: #0f2139;
+  --horizon: #7799ad;
+  --far: #496884;
+  --mid: #263e5d;
+  --near: #122339;
+  --cloud-tone: hue-rotate(224deg) saturate(.52);
 }
 * { box-sizing: border-box }
 body, p, h1, h2 { margin: 0 }
-.field,.cursor {width:100%;height:100%;position:fixed;inset:0;pointer-events:none}
-.cursor {z-index:10}
 main {position:relative}
 button, a { color: inherit; -webkit-tap-highlight-color: transparent }
 button {
@@ -368,29 +380,6 @@ pre { background: var(--well); padding: 18px; margin: 12px 0 0; border-radius: 1
   .deck .key, .tool { transition: none }
 }
 
-:root {
-  --display: Anybody, sans-serif;
-  --sky: #f75d8a;
-  --horizon: #ffe4b6;
-  --far: #f75d8a;
-  --mid: #f0246a;
-  --near: #ac304e;
-  --ring: #b82d4a;
-  --muted: #605b60;
-  --line: #d9d6d8;
-  --well: #f6f5f6;
-  scroll-behavior: smooth;
-}
-:root[data-theme="dark"] {
-  --sky: #231728;
-  --horizon: #953655;
-  --far: #71324d;
-  --mid: #4c203c;
-  --near: #241324;
-  --ring: #f75d8a;
-  --muted: #c5bfc2;
-  --well: #161416;
-}
 header {
   position: relative;
   z-index: 1;
@@ -407,7 +396,7 @@ nav a, footer a { font-size:15px; font-weight:560; letter-spacing:-.025em }
 nav a { position:relative; padding-block:12px }
 nav a::after {
   content:''; position:absolute; inset:auto 0 6px; height:2px;
-  background:#f0246a; transform:scaleX(0); transition:transform .3s var(--ease);
+  background:var(--accent); transform:scaleX(0); transition:transform .3s var(--ease);
 }
 nav a:hover, .brand:hover { text-decoration:none }
 nav a:hover::after { transform:scaleX(1) }
@@ -431,10 +420,10 @@ h1 {
   display:flex;
   align-items:center;
   gap:.17em;
-  font-size:min(8.65vw,140px);
+  font-size:min(8.2vw,132px);
   letter-spacing:-.048em;
   line-height:1;
-  font-weight:790;
+  font-weight:740;
 }
 .landscape {
   position:relative;
@@ -459,9 +448,9 @@ h1 {
 .clouds,.stars { animation: drift 4s ease-in-out infinite alternate }
 .subtitle {
   margin-top:24px;
-  font-size:clamp(18px,1.55vw,23px);
+  font-size:clamp(18px,1.42vw,21px);
   color:var(--muted);
-  letter-spacing:-.03em;
+  letter-spacing:-.015em;
   line-height:1.4;
 }
 .deck {
@@ -611,21 +600,21 @@ article:not(.shown) .demo * {animation-play-state:paused}
 .hero {overflow:clip}
 .characters {position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sticker {
-  width:min(14.5vw,248px);
+  width:min(11vw,178px);
   position:absolute;
   top:48%;
-  filter:drop-shadow(0 3px 9px #68203b30);
+  filter:drop-shadow(0 4px 6px #172b3930);
 
 }
-.day {left:1.6%;rotate:-16deg}
-.night {right:1.6%;rotate:13deg}
+.day {left:3.5%;rotate:-12deg}
+.night {right:3.5%;rotate:10deg}
 @keyframes pop {from {opacity:0;transform:scale(.3) rotate(-30deg)}}
-@keyframes float {from {transform:translateY(-10%) rotate(-7deg)} to {transform:translateY(7%) rotate(7deg)}}
+@keyframes float {from {transform:translateY(-4%) rotate(-3deg)} to {transform:translateY(4%) rotate(3deg)}}
 @media (min-width:1000px) {
   .deck {width:min(64vw,860px)}
 }
 @media (max-width:999px) {
-  .sticker {top:34%;width:13vw}
+  .sticker {top:34%;width:11vw}
   .day {left:1%}
   .night {right:1%}
 }
@@ -638,7 +627,7 @@ article:not(.shown) .demo * {animation-play-state:paused}
 }
 @media (max-width:620px) {
   .stage {margin-top:-76px}
-  .sticker {top:13%;width:min(20vw,89px)}
+  .sticker {top:14%;width:min(17vw,76px)}
   .day {left:16%}
   .night {right:16%}
   .hero {padding:202px 0 65px;min-height:max(780px,100svh)}
@@ -815,7 +804,7 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
 .sticker:hover {scale:1.09}
 .sticker:active {scale:.9}
 [data-sunburst][data-reveal]::view-transition-image-pair(root) {
-  background:linear-gradient(130deg,#f0246a,#f9c476 45%,#fff8d9 62%,#f75d8a)
+  background:linear-gradient(130deg,#658298,#efa15a 45%,#fff2cd 62%,#92afbb)
 }
 [data-sunburst][data-reveal]::view-transition-old(root) {animation:open-sky var(--timing) both}
 @keyframes open-sky {
@@ -826,29 +815,26 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
 
 .panorama {
   position:absolute;inset:0;z-index:-2;pointer-events:none;
-  background:var(--paper);
-  mask-image:linear-gradient(black 0 78%, transparent 100%);
+  filter:var(--cloud-tone);
+  opacity:.63;
+  mask-image:linear-gradient(black 0 74%, transparent 100%);
 }
 .sky-art {
-  position:absolute;inset:-1%;
+  position:absolute;inset:-1% -4%;
   --scene:url(/dawn.webp);
   background:var(--scene) center / 100% 100% no-repeat;
   scale:var(--zoom,1);
   animation:breathe 15s ease-in-out infinite alternate;
 }
+.panorama::after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 48% 32% at 50% 27%,#fff9ef 12%,transparent);
+}
+[data-theme=dark] .panorama {opacity:.7}
+[data-theme=dark] .panorama::after {
+  background:radial-gradient(ellipse 48% 35% at 50% 27%,#100e17 25%,transparent);
+}
 [data-theme=dark] .sky-art {--scene:url(/midnight.webp)}
-.panorama i {
-  position:absolute;
-  width:16px;aspect-ratio:1;
-  background:#fffbed;
-  clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);
-  animation:glint 3.6s infinite ease-in-out;
-}
-.panorama i:nth-child(3n) {width:24px;background:#ffcf75}
-@keyframes glint {
-  0%,100% {opacity:.1;transform:scale(.25) rotate(0)}
-  50% {opacity:1;transform:scale(1) rotate(90deg)}
-}
 @keyframes breathe {to {transform:scale(1.046) translateY(-.8%)}}
 @media(max-width:740px) {
   .sky-art {background:none}
@@ -861,7 +847,7 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
     inset:0 0 0 28%;background-position:91% center;
     mask-image:linear-gradient(to left,#000,transparent 87%);
   }
-  .panorama {background:linear-gradient(#ffe6d5,#fff1df 20%,#ffe0de)}
+  .panorama {background:linear-gradient(#ffe6d5,#fff9ea 28%,#ffe0de);opacity:.5}
   [data-theme=dark] .panorama {background:#100410}
 }
 
@@ -887,10 +873,7 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
   .dreamer {width:clamp(64px,15vw,100px)}
   #usage {padding-bottom:56px}
   .primary {min-width:186px;font-size:16px}
-  .intro {text-shadow:0 1px 7px #fff8}
-  .subtitle {color:#403032}
-  [data-theme=dark] .intro {text-shadow:0 1px 7px #0009}
-  [data-theme=dark] .subtitle {color:#f8e6e9}
+  .subtitle {color:var(--ink)}
 }
 @media(max-width:400px) {
   .dreamers {inset:auto -3.5% 10%}
@@ -954,9 +937,11 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
   transition:filter .4s,rotate .6s var(--ease);
 }
 .lunar-disc {background-position:right center}
-.sticker span {animation:float 5.8s ease-in-out infinite alternate}
+.solar-disc {filter:saturate(.76)}
+.lunar-disc {filter:grayscale(1) sepia(.3) hue-rotate(164deg) saturate(1.25)}
+.sticker span {animation:float 10s ease-in-out infinite alternate}
 .night span {animation-delay:-3s}
-.sticker:is(:hover,:focus-visible) span {filter:brightness(1.1) drop-shadow(0 0 14px #ffce8277);rotate:9deg}
+.sticker:is(:hover,:focus-visible) span {rotate:9deg}
 .dreamer {aspect-ratio:1.17;position:relative}
 .dreamer span {
   position:absolute;top:0;left:8%;width:84%;

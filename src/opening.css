@@ -2,12 +2,12 @@ h1 .landscape .opening-mark {display:none;position:absolute;inset:0;z-index:1}
 [data-opening] :is(header,main,.sticker) {pointer-events:none}
 [data-opening] .hero::after {
   content:"";position:absolute;inset:0;z-index:-4;
-  background:radial-gradient(ellipse at center,#fffef9 20%,#ffedd8 85%,#ffc7b9);
+  background:radial-gradient(ellipse at center,#faf9f5 20%,#e5ebee 85%,#c9d7e2);
 }
 [data-opening] .hero::before {
   content:"";position:absolute;inset:0;z-index:-3;
   background:url(/clouds-day.webp) center bottom / 110% auto no-repeat;
-  opacity:.47;mask-image:linear-gradient(transparent 55%,black);
+  filter:var(--cloud-tone);opacity:.4;mask-image:linear-gradient(transparent 55%,black);
 }
 [data-opening] .landscape {transition:none}
 [data-opening="playing"] .hero::before,
