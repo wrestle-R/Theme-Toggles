@@ -199,3 +199,19 @@ test('the sun and moon switch themes from the hero and snippet picker', async ({
   }
   await expect(page.getByRole('button', {name:'Pixel',exact:true})).toHaveAttribute('aria-pressed','true')
 })
+
+test('the opening hands off to the same switch and can be skipped', async ({ page }) => {
+  await page.reload()
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-opening','playing')
+  const toggle = await page.locator('.landscape').elementHandle()
+  await expect(root).not.toHaveAttribute('data-opening',/.+/)
+  expect(await toggle!.evaluate(el => el === document.querySelector('.landscape'))).toBe(true)
+  await page.reload()
+  await expect(root).toHaveAttribute('data-opening','playing')
+  await page.keyboard.press('Escape')
+  await expect(root).not.toHaveAttribute('data-opening',/.+/, {timeout:500})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.reload()
+  await expect(root).not.toHaveAttribute('data-opening',/.+/)
+})
