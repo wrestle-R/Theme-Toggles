@@ -595,16 +595,13 @@ article:not(.shown) .demo * {animation-play-state:paused}
 .hero {overflow:clip}
 .characters {position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sticker {
-  width:min(11vw,178px);
+  width:min(9vw,138px);
   position:absolute;
   top:48%;
-  filter:drop-shadow(0 4px 6px #172b3930);
-
 }
-.day {left:3.5%;rotate:-12deg}
-.night {right:3.5%;rotate:10deg}
+.day {left:4.5%}
+.night {right:4.5%}
 @keyframes pop {from {opacity:0;transform:scale(.3) rotate(-30deg)}}
-@keyframes float {from {transform:translateY(-4%) rotate(-3deg)} to {transform:translateY(4%) rotate(3deg)}}
 @media (min-width:1000px) {
   .deck {width:min(64vw,860px)}
 }
@@ -623,9 +620,9 @@ article:not(.shown) .demo * {animation-play-state:paused}
 @media (max-width:620px) {
   .stage {margin-top:-76px}
   header {width:92%}
-  .sticker {top:14%;width:min(17vw,76px)}
-  .day {left:16%}
-  .night {right:16%}
+  .sticker {top:14%;width:min(15vw,72px)}
+  .day {left:18%}
+  .night {right:18%}
   .hero {padding:202px 0 65px;min-height:max(780px,100svh)}
   h1 {font-size:9.55vw}
 }
@@ -917,32 +914,18 @@ footer {position:relative;isolation:isolate;padding:54px 0 clamp(74px,10vw,154px
   .foreground {bottom:-13%;left:-30%}
 }
 
-.dreamer {filter:drop-shadow(0 3px 1px #14263812)}
-
 .solar-disc,.lunar-disc {
-  display:block;width:100%;aspect-ratio:1;pointer-events:none;
-  background:url(/celestial.webp) left center / 200% 100% no-repeat;
-  transition:filter .4s,rotate .6s var(--ease);
+  display:block;width:100%;pointer-events:none;
+  filter:drop-shadow(0 4px 3px #1426381a);
+  transition:rotate .45s var(--ease);
 }
-.lunar-disc {background-position:right center}
-.solar-disc {filter:saturate(.76)}
-.lunar-disc {filter:grayscale(1) sepia(.3) hue-rotate(164deg) saturate(1.25)}
-.sticker span {animation:float 10s ease-in-out infinite alternate}
-.night span {animation-delay:-3s}
-.sticker:is(:hover,:focus-visible) span {rotate:9deg}
+.solar-disc {color:#af5624}
+[data-theme=dark] .solar-disc {color:#ffbc6f}
+.sticker:is(:hover,:focus-visible) .solar-disc {rotate:15deg}
+.sticker:is(:hover,:focus-visible) .lunar-disc {rotate:-10deg}
 .dreamer {aspect-ratio:1.17;position:relative}
-.dreamer span {
-  position:absolute;top:0;left:8%;width:84%;
-  mask-image:linear-gradient(black 52%,transparent 84%);
-  transition:translate .6s var(--ease);
+.dreamer svg {
+  position:absolute;top:0;left:12%;width:76%;
+  transition:translate .45s var(--ease);
 }
-.dreamer:is(:hover,:focus-visible) span {translate:0 -8%}
-.dreamer .lunar-disc {rotate:24deg}
-.dreamer::after {
-  content:"";position:absolute;inset:40% -14% 0;filter:var(--cloud-tone);
-  background:url(/clouds-day.webp) left top / 215% 100% no-repeat;
-  mask-image:radial-gradient(ellipse 50% 55%,#000 20%,transparent);
-  animation:drift 5s ease-in-out infinite alternate;
-}
-.dreamer:last-child::after {background-position:right top;animation-delay:-3s}
-[data-theme=dark] .dreamer::after {background-image:url(/clouds-night.webp)}
+.dreamer:is(:hover,:focus-visible) svg {translate:0 -6%}

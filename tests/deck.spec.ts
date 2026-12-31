@@ -181,10 +181,17 @@ test('sound is opt-in and half speed doubles the animation duration', async ({pa
   await expect(sound).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', {name: '1× speed'}).click()
   await expect(page.getByRole('button', {name: '0.5× speed'})).toBeVisible()
+  // Measure the reveal itself. Snapshot preparation can take longer than the animation.
+  const duration = page.evaluate(() => new Promise<number>(resolve => {
+    function onEnd(event: AnimationEvent) {
+      if (event.animationName !== 'reveal-theme') return
+      document.removeEventListener('animationend', onEnd)
+      resolve(event.elapsedTime)
+    }
+    document.addEventListener('animationend', onEnd)
+  }))
   await page.keyboard.press('1')
-  await page.waitForFunction(() => document.getAnimations().some(a =>
-    a.effect?.getComputedTiming().duration === 1000
-  ), undefined, {timeout: 2500})
+  expect(await duration).toBe(1)
 })
 
 test('the landscape preserves the selected snippet through a theme switch', async ({ page }) => {

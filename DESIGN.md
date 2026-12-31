@@ -1,25 +1,23 @@
 # Theme Toggles
 
-The playground is the landing page. The two pairs of illustrated characters and the switches in the headline and header change the theme while preserving the selected snippet. Each card plays the same transition as its corresponding key and selects its code.
+The playground is the landing page. The six physical keys and the six cards share a group and a selected effect. A visitor can try one of 36 effects at the top of the page and copy its code at the bottom. The illustrated switch, header button, suns and moons change the theme without changing that selection.
 
 ## Color and type
 
-Keep the backgrounds white and black. The Negroni colors are gold `#F9C476`, pink `#F75D8A`, raspberry `#F0246A`, ochre `#915F06` and ink `#0D0302`. Use dark lettering on the pink key face. On white, use the darker text accent from the stylesheet.
+Use warm paper `#FAF9F5` and navy ink `#182734` by day. At night, use slate `#101820` with ivory text `#F5F2E9`. The selected key, the mark and the code button share an orange accent. Keep the lettering on orange dark in both themes. Underline the number on the selected key so color alone never has to indicate the selection.
 
-The current fonts are Anybody for headings and the wordmark, Commissioner for controls and body text, and system monospace for code and hardware labels. Both web fonts are bundled locally.
+Anybody sets the headings and wordmark. Commissioner sets the controls and body copy. Both fonts ship with the site. Use system monospace for code, key numbers and hardware labels.
 
 ## Controls and motion
 
-The opening assembles the logo on the actual headline switch. The words unfold around it as the sky opens and the keycaps land. Skip the sequence for reduced motion, section links and history navigation.
+The opening assembles the logo on the headline switch. The words unfold around it as the sky opens and the keycaps land. Skip the sequence for reduced motion, section links and history navigation.
 
-Buttons have a recessed mount, a visible sidewall and a moving face. The keycaps lift to expose the stems as the visitor scrolls. The sun and moon turn toward the central switch. Scrolling back reverses the sequence.
+The keys have a recessed mount, a visible sidewall and a moving face. Scrolling lifts the keycaps to expose the switches underneath. The sun and moon turn toward the central switch. Scrolling back reverses the sequence.
 
-The hero clouds fade into a continuous field of switches and marks behind the sections. The sky changes from dawn to midnight through a two-layer sunburst centered on the press. The cursor leaves three tapered strands and drifting sparks. Reduced motion disables the field response, cursor trail, sticky sequence and animated reveals.
-
-Each numbered key has its own transition in both directions. Keep the copied JavaScript and CSS independent of the landing page.
+The sky changes through a two-layer sunburst centered on the press. Each numbered key runs its own transition in both directions. Keep the copied JavaScript and CSS independent of the landing page.
 
 ## Illustration
 
-Three overlapping banks of clouds drift above the painted sky. Separate day and night foregrounds preserve the gold highlights at dawn and the deep plum shadows at midnight. The foreground parts as the keys rise. The sun and moon share the painted sky’s palette and brush texture. In the snippet picker, each rises from a small cloud bank on hover or keyboard focus. Two drifting layers frame the footer wordmark.
+Three cloud layers frame the painted sky. Use the same cloud tint in the opening, playground, card picker and footer. Keep the center clear for the heading and controls. Both pairs of sun and moon controls use the same SVG linework. The pair beside the code button rises on hover or keyboard focus.
 
-The feature grid uses gold, pink, plum and peach with darker stocks at night. Each card has an animated illustration above its text. With reduced motion, each illustration holds a still pose.
+The guide illustrations demonstrate speed, sound, switching back and reduced motion. Keep the surrounding area clear so visitors can follow the moving parts. With reduced motion enabled, hold the illustrations still, disable the sticky scroll sequence and switch themes instantly.

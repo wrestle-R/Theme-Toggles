@@ -51,7 +51,7 @@ export function useMotion() {
       stickers.forEach((item,i) => {
         const side = i ? -1 : 1
         item.style.translate = `${side*p*p*(mobile?3:15)}vw ${p*(mobile?1:innerWidth<1000?-11:-25)}vh`
-        item.style.rotate = side*(p*350-15)+'deg'
+        item.style.rotate = side*p*350+'deg'
       })
       deck.style.translate = '0 '+p*2+'vh'
       deck.style.scale = String(1-.1*p)
