@@ -10,7 +10,9 @@ Anybody sets the headings and wordmark. Commissioner sets the controls and body 
 
 ## Controls and motion
 
-The opening assembles the logo on the headline switch. The words unfold around it as the sky opens and the keycaps land. Skip the sequence for reduced motion, section links and history navigation.
+The logo pairs a striped sunset with a navy crescent. It opens into the headline switch. The words unfold around it as the sky opens and the keycaps land. Skip the sequence for reduced motion, section links and history navigation.
+
+The speed picker has six keys and a pointer above the focused speed. Orange marks the current selection.
 
 The keys have a recessed mount, a visible sidewall and a moving face. Scrolling lifts the keycaps to expose the switches underneath. The sun and moon turn toward the central switch. Scrolling back reverses the sequence.
 

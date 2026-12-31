@@ -175,14 +175,17 @@ test.describe('touch input', () => {
 })
 
 test('sound is opt-in and the speed button changes the actual reveal duration', async ({page}) => {
+  test.setTimeout(60_000)
   const sound = page.getByRole('button', {name: 'Key sounds'})
   await expect(sound).toHaveAttribute('aria-pressed', 'false')
   await sound.click()
   await expect(sound).toHaveAttribute('aria-pressed', 'true')
   const speed = page.getByRole('button', {name: /× speed$/})
   await expect(speed).toHaveText('1× speed')
-  for (const [rate, seconds] of [[0.5, 1], [0.25, 2], [2, 0.25], [1, 0.5]]) {
+  for (const rate of [0.25, 0.5, 1.25, 1.5, 2, 1]) {
     await speed.click()
+    await page.getByRole('option', {name: rate+'×', exact:true}).click()
+    await expect(speed).toHaveAttribute('aria-expanded','false')
     await expect(speed).toHaveText(`${rate}× speed`)
     // Measure the reveal itself. Snapshot preparation can take longer than the animation.
     const duration = page.evaluate(() => new Promise<number>(resolve => {
@@ -194,8 +197,35 @@ test('sound is opt-in and the speed button changes the actual reveal duration', 
       document.addEventListener('animationend', onEnd)
     }))
     await page.keyboard.press('1')
-    expect(await duration).toBe(seconds)
+    expect(await duration).toBeCloseTo(0.5 / rate, 3)
   }
+})
+
+test('speed picker supports arrows, cancellation and outside clicks on a narrow screen', async ({page}) => {
+  await page.setViewportSize({width:320,height:800})
+  const speed = page.getByRole('button', {name:/× speed$/})
+  const list = page.getByRole('listbox', {name:'Transition speed'})
+  await speed.press('Enter')
+  await expect(list).toBeFocused()
+  await expect(list.getByRole('option')).toHaveCount(6)
+  await expect(list).toBeInViewport({ratio:1})
+  await list.press('ArrowRight')
+  await list.press('Enter')
+  await expect(speed).toHaveText('1.25× speed')
+  await expect(speed).toBeFocused()
+  await expect(page.getByRole('button', {name:'Pixel',exact:true})).toHaveAttribute('aria-pressed','true')
+  await speed.press('ArrowDown')
+  await list.press('Home')
+  await list.press('Escape')
+  await expect(speed).toBeFocused()
+  await expect(speed).toHaveText('1.25× speed')
+  await speed.click()
+  await expect(list.getByRole('option', {selected:true})).toHaveText('1.25×')
+  await speed.click()
+  await expect(list).toBeHidden()
+  await speed.click()
+  await page.locator('h1 span').first().click()
+  await expect(list).toBeHidden()
 })
 
 test('the landscape preserves the selected snippet through a theme switch', async ({ page }) => {

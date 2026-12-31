@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { MarkGithubIcon } from '@primer/octicons-react'
-import { Gauge, Menu, X, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
+import { SpeedPicker } from './SpeedPicker'
+import { Menu, X, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { SkeuoKeyButton } from './ui/skeuo-key-button'
 import { Code } from './Code'
 import { clack } from './sound'
@@ -16,8 +17,6 @@ import { transition } from './transition'
 import './transition.css'
 import './style.css'
 
-const speeds = [1, 0.5, 0.25, 2]
-
 function App() {
   useOpening()
   useMotion()
@@ -25,8 +24,7 @@ function App() {
   const [night, setNight] = useState(false)
   const code = useRef<()=>void>(()=>{})
   const [sound, setSound] = useState(false)
-  const [speedIndex, setSpeedIndex] = useState(0)
-  const speed = speeds[speedIndex]
+  const [speed, setSpeed] = useState(1)
   const [{ bank, index }, setSelection] = useState({ bank: 0, index: 0 })
   const skipReveal = useRef<(() => void) | undefined>(undefined)
   const { effects } = banks[bank]
@@ -185,10 +183,7 @@ function App() {
               if (!sound) clack()
               setSound(!sound)
             }}>{sound ? <Volume2 /> : <VolumeX />}<span>Sound {sound ? 'on' : 'off'}</span></button>
-          <button className="code-link speed" title="Cycle speed through 1×, 0.5×, 0.25× and 2×"
-            onClick={() => setSpeedIndex(i => (i + 1) % speeds.length)}>
-            <Gauge size={17} />{speed}× speed
-          </button>
+          <SpeedPicker speed={speed} onChange={setSpeed} />
           <Code effect={selected.name} openRef={code} />
         </div>
       </div>

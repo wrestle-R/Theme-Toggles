@@ -8,7 +8,7 @@ Tap a sun or moon, or use the illustrated switch to change themes without changi
 
 ![Theme Toggles in light mode with the Pixel key selected](public/share.jpg)
 
-Enable **Sound** for mechanical clicks. Click **1× speed** to cycle through half speed, quarter speed, double speed and back to normal. **View code** gives you the JavaScript and CSS for the selected effect. Copy both, add a button with `id="toggle"`, and set your colors with `[data-theme="light"]` and `[data-theme="dark"]`.
+Enable **Sound** for mechanical clicks. Open **1× speed** to choose 0.25×, 0.5×, 1×, 1.25×, 1.5× or 2×. Use the arrow keys and Enter to pick a speed from the keyboard. **View code** gives you the JavaScript and CSS for the selected effect. Copy both, add a button with `id="toggle"`, and set your colors with `[data-theme="light"]` and `[data-theme="dark"]`.
 
 Choose a card in **Pick a transition** to switch themes with that effect. The deck and code snippet will reflect your choice. The switch above the cable car plays the selected effect too.
 
