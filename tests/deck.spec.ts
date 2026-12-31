@@ -17,6 +17,7 @@ async function reveal(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
+  await page.locator('html:not([data-opening])').waitFor()
   await expect(page.getByRole('heading', {level: 1})).toHaveText("Theme Toggles")
 })
 

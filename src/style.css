@@ -329,7 +329,7 @@ header {
   height: 94px;
   margin: auto;
   padding: 0;
-  animation: arrive .7s var(--ease) both;
+
 }
 a { text-decoration: none }
 .brand { font: 760 22px var(--display); letter-spacing: -.025em; gap: 8px }
@@ -356,7 +356,7 @@ nav a:hover::after { transform:scaleX(1) }
   align-items:center;
   text-align:center;
 }
-.intro { animation: arrive .9s .06s var(--ease) both }
+
 h1,h2,h3 { font-family:var(--display); text-wrap:balance }
 h1 {
   display:flex;
@@ -398,9 +398,9 @@ h1 {
 .deck {
   width:min(820px,90%);
   margin-top:clamp(42px,6vh,76px);
-  animation:arrive .9s .16s var(--ease) both;
+
 }
-.details { margin-top:26px; animation:arrive .8s .24s var(--ease) both }
+.details { margin-top:26px; }
 .code-link.sound {width:auto}
 .code-link svg {width:18px}
 .guide section,footer {width:min(1080px,89%);margin:auto}
@@ -546,11 +546,11 @@ article:not(.shown) .demo * {animation-play-state:paused}
   position:absolute;
   top:48%;
   filter:drop-shadow(0 3px 9px #68203b30);
-  animation:pop .8s .18s cubic-bezier(.2,1.4,.4,1) both;
+
 }
 .sticker svg {width:100%;overflow:visible;animation:float 3.6s ease-in-out infinite alternate}
 .day {left:1.6%;rotate:-16deg}
-.night {right:1.6%;rotate:13deg;animation-delay:.28s}
+.night {right:1.6%;rotate:13deg}
 .night svg {animation-delay:-2.7s}
 @keyframes pop {from {opacity:0;transform:scale(.3) rotate(-30deg)}}
 @keyframes float {from {transform:translateY(-10%) rotate(-7deg)} to {transform:translateY(7%) rotate(7deg)}}

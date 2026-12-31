@@ -1,3 +1,4 @@
+import { OpeningMark, useOpening } from './Opening'
 import { sunburst } from './sunburst'
 import { Brand, Guide, Landscape, repo } from './Landing'
 import { Characters } from './Characters'
@@ -31,6 +32,7 @@ const effects = [
 ]
 
 function App() {
+  useOpening()
   useMotion()
   const [menu, setMenu] = useState(false)
   const [night, setNight] = useState(false)
@@ -140,7 +142,7 @@ function App() {
         <Characters toggle={e=>play(index,e,true)} night={night}/>
 
         <div className="intro">
-          <h1 aria-label="Theme Toggles"><span>Theme</span> <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/></button> <span>Toggles</span></h1>
+          <h1 aria-label="Theme Toggles"><span>Theme</span> <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/><OpeningMark/></button> <span>Toggles</span></h1>
           <p className="subtitle">Six playful transitions for light and dark mode.<br/>Try them here, then copy the code for your site.</p>
         </div>
         <p className="reduced">Reduced motion is on. Themes switch instantly.</p>
