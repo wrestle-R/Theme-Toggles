@@ -17,6 +17,7 @@ function Inks() {
       <pattern id="etch" width="3.8" height="3.8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
         <path d="M0 0V4" stroke="#83163c" strokeWidth="1.4"/>
       </pattern>
+      <clipPath id="waterline"><rect width="220" height="126"/></clipPath>
       <clipPath id="lunar-edge"><path d={crescent}/></clipPath>
     </defs>
   </svg>
@@ -72,7 +73,7 @@ function Celestial({sun,toggle,night,horizon=false}: ThemeControls & {sun:boolea
   return <button className={horizon ? 'dreamer' : `sticker ${sun ? 'day':'night'}`} onClick={toggle}
     aria-label={`${label} · switch to ${night?'light':'dark'} mode`}>
     <svg viewBox={horizon ? '0 0 220 182':'0 0 220 220'} aria-hidden="true">
-      <g className="celestial-body" clipPath={horizon ? 'inset(0 0 31% 0)' : undefined}>
+      <g className="celestial-body" clipPath={horizon ? 'url(#waterline)' : undefined}>
         {sun ? <Sun/> : <Moon/>}
       </g>
       {horizon && <g stroke={sun ? '#d66c26':'#e94173'} strokeLinecap="round" strokeWidth="2">

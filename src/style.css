@@ -697,7 +697,21 @@ article:not(.shown) .demo * {animation-play-state:paused}
   .hand button span {left:15%;top:11%}
 }
 
-footer {padding:18px 0 3vw}
+footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px)}
+.guide {overflow:clip}
+.footer-sky {
+  pointer-events:none;position:absolute;z-index:-1;
+  left:50%;translate:-50% 0;bottom:0;width:100vw;height:clamp(150px,26vw,420px);
+  background:linear-gradient(transparent, #ffbe8340 65%,#ffb187);
+  --bank:url(/clouds-day.webp);
+}
+[data-theme=dark] .footer-sky {
+  --bank:url(/clouds-night.webp);
+  background:linear-gradient(transparent,#8b184a38 65%,#601038);
+}
+.footer-sky div {position:absolute;inset:1% -13% -22%;background:var(--bank) center bottom / 100% 100% no-repeat}
+.footer-sky div:first-child {opacity:.75;animation:westerly 27s -12s ease-in-out infinite alternate}
+.footer-sky div:last-child {top:30%;scale:-1 1;animation:easterly 19s -5s ease-in-out infinite alternate}
 .foot-links {display:grid;grid-template-columns:1fr auto auto;gap:10%}
 .foot-links>div {display:flex;flex-direction:column;align-items:start;gap:13px}
 .foot-links a {display:inline-flex;align-items:center;gap:5px}
@@ -714,7 +728,8 @@ footer {padding:18px 0 3vw}
 .wordmark img {display:block;width:1.14em;margin:0 .15em;rotate:-13deg}
 .wordmark span {display:block;transition:transform .42s cubic-bezier(.14,1.8,.42,1), color .25s}
 .wordmark span:nth-child(3n+2) {color:#f0246a}
-.wordmark span:nth-child(4n) {color:#f9c476}
+.wordmark span:nth-child(4n) {color:#ad5307}
+[data-theme=dark] .wordmark span:nth-child(4n) {color:#f9c476}
 .wordmark span:hover {transform:translateY(-.19em) rotate(-9deg);color:#f75d8a}
 .wordmark span:has(+span:hover),.wordmark span:hover+span {transform:translateY(-.08em) rotate(5deg)}
 @media (prefers-reduced-motion:no-preference) {
@@ -726,7 +741,7 @@ footer {padding:18px 0 3vw}
   .foot-links>div:first-child {grid-column:span 2}
   .foot-links p {max-width:30ch}
   .foot-links a:not(.brand) {font-size:14px}
-  footer {padding-bottom:40px}
+  .footer-sky div {inset:12% -23% -18%}
 }
 
 .sticker {pointer-events:auto;border-radius:50%;aspect-ratio:1;transition:scale .28s var(--ease)}

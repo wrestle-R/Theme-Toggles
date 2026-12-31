@@ -98,6 +98,7 @@ export function Guide({effects, index, play, openCode, toggle, night}: GuideProp
       </div>
     </section>
     <footer>
+      <div className="footer-sky" aria-hidden="true"><div/><div/></div>
       <div className="foot-links" data-enter>
         <div>
           <Brand/>
