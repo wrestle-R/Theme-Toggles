@@ -32,8 +32,7 @@ function Gondola() {
       <path d="M-34 41H34M-14 41L-16 70M14 41L16 70M-39 70H39M-26 98H26"
         stroke="#182c39" strokeWidth="4"/>
       <path d="M-28 45L-35 58V65L-23 45M3 45L-9 66H-4L9 45" fill="#fff" opacity=".3"/>
-      <rect x="-9" y="80" rx="5" width="18" height="10" fill="#fff6e0"/>
-      <circle cx="4" cy="85" r="3.5" fill="#cb5122"/>
+      <image href="/mark.svg" x="-8" y="78" width="16" height="16"/>
       <path d="M-30 89H-17M17 89H30" stroke="#912e15" strokeWidth="2"/>
     </g>
     <path d="M-14-2L13 1" stroke="#152734" strokeWidth="7" strokeLinecap="round"/>

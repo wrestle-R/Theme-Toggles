@@ -6,7 +6,7 @@ import { ArrowUp, CodeXml } from 'lucide-react'
 export const repo = 'https://github.com/wrestle-R/Theme-Toggles'
 
 export function Brand() {
-  return <a href="#top" className="brand"><img src="/mark.svg" width="40" height="32" alt="" />Theme Toggles</a>
+  return <a href="#top" className="brand"><img src="/mark.svg" width="34" height="34" alt="" />Theme Toggles</a>
 }
 
 export function Landscape({prefix = 'hero'}: {prefix?: string}) {

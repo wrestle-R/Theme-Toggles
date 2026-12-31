@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32">
-  <rect x="1" y="3" width="42" height="26" rx="13" fill="#dc5c25"/>
-  <circle cx="29.5" cy="16" r="9.5" fill="#fffaf0"/>
-  <path stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round" d="M8 16h7m-3.5-3.5v7m-2.45-5.95 4.9 4.9m0-4.9-4.9 4.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="rim"><circle cx="32" cy="32" r="31"/></clipPath>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#ffbd61"/><stop offset="1" stop-color="#eb581c"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#rim)">
+    <circle cx="32" cy="32" r="31" fill="#192c3e"/>
+    <circle cx="23" cy="24" r="29" fill="#fff4db"/>
+    <circle cx="20" cy="21" r="27" fill="url(#dawn)"/>
+    <path d="M0 24h47M0 32h45M0 40h42" stroke="#fff4db" stroke-width="3"/>
+  </g>
+  <circle cx="32" cy="32" r="31" fill="none" stroke="#fff4db" stroke-opacity=".65" stroke-width="2"/>
 </svg>

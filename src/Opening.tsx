@@ -16,12 +16,7 @@ function shouldOpen() {
 
 // This is the face of the real hero switch until its landscape is revealed.
 export function OpeningMark() {
-  return <svg className="opening-mark" viewBox="0 0 160 84" aria-hidden="true">
-    <rect width="160" height="84" rx="42" fill="#dc5c25"/>
-    <path d="M20 42h44M42 20v44M26.5 26.5l31 31m0-31-31 31"
-      stroke="#fff6df" strokeWidth="8" strokeLinecap="round"/>
-    <circle cx="118" cy="42" r="33" fill="#fff7e9"/>
-  </svg>
+  return <img className="opening-mark" src="/mark.svg" alt="" />
 }
 
 export function useOpening() {
