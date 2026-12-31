@@ -430,9 +430,6 @@ h3 {font-size:30px;letter-spacing:-.02em;margin:18px 0 8px}
 .bars i:nth-child(2n) {animation-delay:-1s}
 .bars i:nth-child(3n) {animation-delay:-.5s}
 .bars i:nth-child(5n) {animation-delay:-1.6s}
-footer,footer a {display:flex;align-items:center;gap:6px}
-footer {padding:44px 0;gap:30px}
-footer .brand {margin-right:auto}
 @keyframes arrive {from {opacity:0;transform:translateY(22px)}}
 @keyframes drift {to {translate:-8px 2px}}
 @keyframes tap {10% {transform:translateY(5px);background:#f75d8a;color:#0d0302} 22% {transform:none}}
@@ -464,8 +461,6 @@ footer .brand {margin-right:auto}
   .subtitle {font-size:clamp(14px,4.1vw,18px);margin-top:18px}
   .deck {margin-top:36px;width:min(92%,440px)}
   .details {margin-top:21px;gap:12px}
-  footer {flex-wrap:wrap;gap:18px}
-  footer .brand {width:100%}
   #features h2 {margin-bottom:36px}
 }
 @media (max-width:365px) {
@@ -661,4 +656,36 @@ footer .brand {margin-right:auto}
   .hand button {width:20vw;margin-inline:-4.5vw}
   .hand strong {display:none}
   .hand button span {left:15%;top:11%}
+}
+
+footer {padding:32px 0 4vw}
+.foot-links {display:grid;grid-template-columns:1fr auto auto;gap:10%}
+.foot-links>div {display:flex;flex-direction:column;align-items:start;gap:13px}
+.foot-links a {display:inline-flex;align-items:center;gap:5px}
+.foot-links h3 {font:660 17px Commissioner,sans-serif;margin:0 0 5px}
+.foot-links p {max-width:26ch;font-size:17px}
+.foot-links a:not(.brand):hover {color:var(--accent)}
+.wordmark {
+  display:flex;align-items:center;justify-content:center;
+  font:670 min(10vw,122px)/1 var(--display);
+  letter-spacing:-.055em;
+  margin-top:clamp(45px,7vw,102px);
+}
+.wordmark:hover {text-decoration:none}
+.wordmark img {display:block;width:1.14em;margin:0 .15em;rotate:-13deg}
+.wordmark span {display:block;transition:transform .42s cubic-bezier(.14,1.8,.42,1), color .25s}
+.wordmark span:nth-child(3n+2) {color:#f0246a}
+.wordmark span:nth-child(4n) {color:#f9c476}
+.wordmark span:hover {transform:translateY(-.19em) rotate(-9deg);color:#f75d8a}
+.wordmark span:has(+span:hover),.wordmark span:hover+span {transform:translateY(-.08em) rotate(5deg)}
+@media (prefers-reduced-motion:no-preference) {
+  .wordmark.shown span {animation:stamp .52s calc(var(--order)*35ms) cubic-bezier(.15,1.55,.4,1) backwards}
+  @keyframes stamp {from {opacity:0;transform:translateY(.4em) rotate(12deg)}}
+}
+@media (max-width:620px) {
+  .foot-links {grid-template-columns:1fr 1fr;gap:30px 12px}
+  .foot-links>div:first-child {grid-column:span 2}
+  .foot-links p {max-width:30ch}
+  .foot-links a:not(.brand) {font-size:14px}
+  footer {padding-bottom:40px}
 }

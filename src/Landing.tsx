@@ -94,6 +94,30 @@ export function Guide({effects, index, select, openCode}: GuideProps) {
         </button>
       </div>
     </section>
-    <footer data-enter><Brand/><a href={repo}>GitHub <ArrowUpRight size={16}/></a><a href="#top">Back to top <ArrowUp size={16}/></a></footer>
+    <footer>
+      <div className="foot-links" data-enter>
+        <div>
+          <Brand/>
+          <p>Six ways to get from day to night, and back again.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <a href="#playground">Playground</a>
+          <a href="#features">Features</a>
+          <a href="#usage">Snippets</a>
+        </div>
+        <div>
+          <h3>Project</h3>
+          <a href={repo}>GitHub <ArrowUpRight size={15}/></a>
+          <a href={repo+'/issues'}>Report an issue <ArrowUpRight size={15}/></a>
+          <a href="#top">Back to top <ArrowUp size={15}/></a>
+        </div>
+      </div>
+      <a data-enter className="wordmark" href="#top" aria-label="Theme Toggles home">
+        {Array.from('Theme Toggles',(letter,i)=>
+          <span key={i} style={{'--order':i} as React.CSSProperties}>{letter===' ' ? <img src="/mark.svg" alt=""/> : letter}</span>
+        )}
+      </a>
+    </footer>
   </div>
 }
