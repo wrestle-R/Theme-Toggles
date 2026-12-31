@@ -9,8 +9,8 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.2",
     "@fontsource-variable/commissioner": "^6.0.2",
-    "@fontsource-variable/dynapuff": "^6.0.1",
     "@primer/octicons-react": "^19.44.0",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",
