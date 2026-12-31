@@ -1,3 +1,4 @@
+import { effectCount } from './banks'
 import { Orbit, SoundKeys, SpeedDial, Stillness } from './FeatureArt'
 import { DayDreamers, type ThemeControls } from './Characters'
 import { ArrowUp, ArrowUpRight, CodeXml } from 'lucide-react'
@@ -44,13 +45,14 @@ export function Landscape() {
 }
 
 type GuideProps = ThemeControls & {
+  picker: React.ReactNode
   effects: {name:string, icon:React.ReactNode}[]
   index: number
   play: (index:number, event:React.MouseEvent<HTMLButtonElement>)=>void
   openCode: ()=>void
 }
 
-export function Guide({effects, index, play, openCode, toggle, night}: GuideProps) {
+export function Guide({picker, effects, index, play, openCode, toggle, night}: GuideProps) {
   return <div className="guide">
     <section id="features">
       <h2 data-enter>Get a feel for the motion.</h2>
@@ -79,6 +81,7 @@ export function Guide({effects, index, play, openCode, toggle, night}: GuideProp
     </section>
     <section id="usage">
       <DayDreamers toggle={toggle} night={night}/>
+      <div className="card-groups" data-enter>{picker}</div>
       <div className="hand" data-enter role="group" aria-label="Choose a snippet">
         {effects.map(({name, icon},i) => (
           <button key={name} aria-label={`Select ${name} snippet`} aria-pressed={i===index}
@@ -102,7 +105,7 @@ export function Guide({effects, index, play, openCode, toggle, night}: GuideProp
       <div className="foot-links" data-enter>
         <div>
           <Brand/>
-          <p>Six ways to get from day to night, and back again.</p>
+          <p>{effectCount} ways to get from day to night, and back again.</p>
         </div>
         <div>
           <h3>Explore</h3>

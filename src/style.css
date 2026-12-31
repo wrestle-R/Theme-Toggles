@@ -95,6 +95,7 @@ kbd {
 
 /* The lower lip of the case is separate from the face and its contact shadow. */
 .deck {
+  container-type: inline-size;
   --sk-font-sans: Commissioner, sans-serif;
   --case: #e8e8e6;
   --case-start: #fafafa;
@@ -143,7 +144,8 @@ kbd {
   padding: 0 24px 24px;
 }
 .plate {
-  height: 59px;
+  height: 68px;
+  justify-content: space-between;
   display: flex;
   align-items: center;
   padding-inline: 9px;
@@ -161,8 +163,75 @@ kbd {
   background: radial-gradient(circle at 42% 30%, #ffe2b3, #f75d8a 25%, #f0246a 60%, #a81436);
   box-shadow: 0 -1px 2px 1px #231f1380, 0 1px 2px 1px var(--shine), 0 0 9px #f0246a66;
 }
-.vents { margin-left: auto; display: flex; gap: 5px }
+.vents { display: flex; gap: 5px }
 .vents i { width: 4px; height: 18px; border-radius: 3px; background: var(--grill); box-shadow: inset 0 2px 3px #000b, 0 1px 1px var(--shine) }
+/* Each group uses the same six keys. */
+.legend { display: flex; align-items: center; gap: 10px }
+.banks {
+  width: min(100%, 484px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: linear-gradient(var(--side), var(--bevel));
+  padding: 3px;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 3px #0005, 0 1px var(--shine);
+}
+.banks button {
+  font: 590 13px Commissioner, sans-serif;
+  letter-spacing: -.02em;
+  color: var(--key-ink);
+  min-height: 44px;
+  flex: 1;
+  min-width: 0;
+  margin-block: -5px;
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 1px var(--shine);
+  border-radius: 9px;
+}
+.banks button[aria-pressed="true"]::before {
+  content: '';
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: 8px;
+  background: linear-gradient(var(--key-top), var(--key-floor));
+  box-shadow: inset 0 1px 1px var(--flare), 0 1px 1px var(--lip), 0 2px 3px #0004;
+}
+[data-theme="dark"] .banks button { text-shadow: none }
+.banks button:focus-visible { outline-offset: -3px }
+@media (hover: hover) and (pointer: fine) {
+  .banks button:hover { text-decoration: underline; text-underline-offset: 3px }
+}
+.legend, .vents { flex: none }
+@container (max-width: 720px) {
+  .plate { padding-inline: 0 }
+  .legend { font-size: 10px; gap: 6px }
+  .vents i:nth-child(n+8) { display: none }
+}
+@container (max-width: 610px) {
+  .plate { justify-content: center }
+  .plate .legend, .plate .vents { display: none }
+}
+.card-groups {
+  --side: var(--line);
+  --bevel: var(--well);
+  --key-ink: var(--ink);
+  --key-top: var(--tool);
+  --key-floor: var(--tool-end);
+  --shine: transparent;
+  --flare: #fff6;
+  --lip: var(--line);
+  display: flex;
+  justify-content: center;
+  margin-bottom: clamp(24px, 4vw, 52px);
+}
+@media (max-width: 430px) {
+  .banks { gap: 0 }
+  .banks button { font-size: clamp(11px, 3.25vw, 13px) }
+}
+
 .tray {
   display: grid;
   grid-template-columns: repeat(6, minmax(0,1fr));
@@ -258,7 +327,7 @@ pre { background: var(--well); padding: 18px; margin: 12px 0 0; border-radius: 1
 }
 @media (max-width: 760px) {
   .panel { padding: 0 15px 16px }
-  .plate { height: 48px; font-size: 11px }
+  .plate { height: 60px; font-size: 11px }
   .deck { border-radius: 24px; padding-bottom: 6px }
   .deck .key { padding-inline: 4px }
   .deck .sk-tech-key-face { font-size: 13px }
@@ -749,16 +818,10 @@ footer {position:relative;isolation:isolate;padding:18px 0 clamp(74px,10vw,154px
   background:linear-gradient(130deg,#f0246a,#f9c476 45%,#fff8d9 62%,#f75d8a)
 }
 [data-sunburst][data-reveal]::view-transition-old(root) {animation:open-sky var(--timing) both}
-[data-sunburst][data-reveal]::view-transition-new(root) {animation:open-sun var(--timing) both}
 @keyframes open-sky {
   from {clip-path:var(--sky-start)}
   46% {clip-path:var(--sky-mid)}
   to {clip-path:var(--sky-end)}
-}
-@keyframes open-sun {
-  from {clip-path:var(--clip-start)}
-  46% {clip-path:var(--sun-mid)}
-  to {clip-path:var(--clip-end)}
 }
 
 .panorama {

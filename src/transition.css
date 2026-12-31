@@ -4,6 +4,7 @@
   animation: none;
   mix-blend-mode: normal;
 }
+[data-reveal="both"]::view-transition-new(root),
 [data-reveal="new"]::view-transition-new(root),
 [data-reveal="old"]::view-transition-old(root) {
   z-index: 1;
@@ -12,7 +13,7 @@
 [data-reveal="old"]::view-transition-old(root) {
   animation-direction: reverse;
 }
-@keyframes reveal-theme {
-  from { clip-path: var(--clip-start); }
-  to { clip-path: var(--clip-end); }
+[data-reveal="both"]::view-transition { background: #111110; }
+[data-reveal="both"]::view-transition-old(root) {
+  animation: leave-theme var(--timing) both;
 }

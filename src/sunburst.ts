@@ -17,11 +17,12 @@ export function sunburst({x,y,dark}: {x:number,y:number,dark:boolean}) {
   ] as const) {
     root.style.setProperty('--sky-'+step,shape(reach*scale+gap,angle*turn,true))
   }
-  root.style.setProperty('--sun-mid',shape(reach*.28,angle*.7))
   return {
-    clip: [shape(0,0),shape(reach*1.04,angle)],
+    enter: `
+      from { clip-path: ${shape(0,0)} }
+      46%  { clip-path: ${shape(reach*.28,angle*.7)} }
+      to   { clip-path: ${shape(reach*1.04,angle)} }`,
     duration: 825,
-    easing: 'cubic-bezier(.42,.22,.58,.78)',
-    reverse: false
+    easing: 'cubic-bezier(.42,.22,.58,.78)'
   }
 }

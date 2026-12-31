@@ -11,25 +11,10 @@ import { Gauge, Menu, X, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { SkeuoKeyButton } from './ui/skeuo-key-button'
 import { Code } from './Code'
 import { clack } from './sound'
-import { glyphs } from './glyphs'
+import { banks, effectCount } from './banks'
 import { transition } from './transition'
-import { frames as pixel } from './effects/pixel'
-import { frames as radial } from './effects/radial'
-import { frames as curtain } from './effects/curtain'
-import { frames as blinds } from './effects/blinds'
-import { frames as diagonal } from './effects/diagonal'
-import { frames as wave } from './effects/wave'
 import './transition.css'
 import './style.css'
-
-const effects = [
-  { name: 'Pixel', frames: pixel, icon: glyphs.pixel },
-  { name: 'Radial', frames: radial, icon: glyphs.radial },
-  { name: 'Curtain', frames: curtain, icon: glyphs.curtain },
-  { name: 'Blinds', frames: blinds, icon: glyphs.blinds },
-  { name: 'Diagonal', frames: diagonal, icon: glyphs.diagonal },
-  { name: 'Wave', frames: wave, icon: glyphs.wave },
-]
 
 function App() {
   useOpening()
@@ -39,7 +24,9 @@ function App() {
   const code = useRef<()=>void>(()=>{})
   const [sound, setSound] = useState(false)
   const [speed, setSpeed] = useState(1)
-  const [index, setIndex] = useState(0)
+  const [{ bank, index }, setSelection] = useState({ bank: 0, index: 0 })
+  const skipReveal = useRef<(() => void) | undefined>(undefined)
+  const { effects } = banks[bank]
   const selected = effects[index]
   const keys = useRef<HTMLDivElement>(null)
   const dark = useRef(false)
@@ -47,6 +34,16 @@ function App() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault()
+        const picker = document.activeElement?.closest('.banks') ?? document.querySelector('.banks')
+        const buttons = Array.from(picker?.querySelectorAll('button') ?? [])
+        const current = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true')
+        const direction = event.key === 'ArrowRight' ? 1 : -1
+        const button = buttons[(current + direction + buttons.length) % buttons.length]
+        button?.click()
+        button?.focus({preventScroll: true})
+      }
       if (/^[1-6]$/.test(event.key)) {
         keys.current?.querySelectorAll('button')[Number(event.key) - 1].click()
       }
@@ -96,12 +93,27 @@ function App() {
     const next = !dark.current
     dark.current = next
     document.documentElement.toggleAttribute('data-sunburst',signature)
-    transition(signature ? sunburst : effects[i].frames, { dark: next, x, y, speed }, () => {
+    skipReveal.current = transition(signature ? sunburst : effects[i].frames, { dark: next, x, y, speed }, () => {
       document.documentElement.dataset.theme = next ? 'dark' : 'light'
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#000000' : '#ffffff')
-      flushSync(() => { setNight(next); setIndex(i) })
+      flushSync(() => {
+        setNight(next)
+        // A group change can land while the browser captures the outgoing page.
+        if (!signature) setSelection(current => current.bank === bank ? { bank, index: i } : current)
+      })
     })
   }
+
+  const picker = <div className="banks" role="group" aria-label="Effect groups">
+    {banks.map(({ name }, i) => (
+      <button key={name} type="button" aria-pressed={bank === i} onClick={() => {
+        if (bank === i) return
+        if (sound) clack()
+        skipReveal.current?.()
+        setSelection({ bank: i, index: 0 })
+      }}>{name}</button>
+    ))}
+  </div>
 
   return <>
     <header id="top" onKeyDown={e=>{
@@ -143,13 +155,14 @@ function App() {
 
         <div className="intro">
           <h1 aria-label="Theme Toggles"><span>Theme</span> <button className="landscape" aria-label="Switch theme" aria-pressed={night} onClick={e=>play(index,e,true)}><Landscape/><OpeningMark/></button> <span>Toggles</span></h1>
-          <p className="subtitle">Six playful transitions for light and dark mode.<br/>Try them here, then copy the code for your site.</p>
+          <p className="subtitle">{effectCount} playful transitions for light and dark mode.<br/>Try them here, then copy the code for your site.</p>
         </div>
         <p className="reduced">Reduced motion is on. Themes switch instantly.</p>
         <section className="deck" data-sk-root="" aria-label="Theme transitions">
           <div className="panel">
             <div className="plate">
-              <span className="led" />Theme transitions
+              <span className="legend"><span className="led" />{effectCount} effects</span>
+              {picker}
               <span className="vents" aria-hidden="true">{Array.from({length: 13}, (_, i) => <i key={i}/>)}</span>
             </div>
             <div className="tray" ref={keys}>
@@ -157,7 +170,7 @@ function App() {
                 {effects.map(effect => <i key={effect.name}/>)}
               </div>
               {effects.map((effect, i) => (
-                <SkeuoKeyButton key={effect.name} className="key" tone={index === i ? 'accent' : 'neutral'}
+                <SkeuoKeyButton key={i} className="key" tone={index === i ? 'accent' : 'neutral'}
                   aria-pressed={index === i} aria-keyshortcuts={String(i + 1)} onClick={event => play(i, event)}>
                   <span aria-hidden="true" className="number">{i + 1}</span>
                   <svg viewBox="0 0 42 42" aria-hidden="true">{effect.icon}</svg>
@@ -181,7 +194,7 @@ function App() {
         </div>
       </div>
       </div>
-      <Guide toggle={e=>play(index,e,true)} night={night} effects={effects} index={index} play={play} openCode={()=>code.current()}/>
+      <Guide picker={picker} toggle={e=>play(index,e,true)} night={night} effects={effects} index={index} play={play} openCode={()=>code.current()}/>
     </main>
   </>
 }
