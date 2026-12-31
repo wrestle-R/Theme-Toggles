@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useImperativeHandle, useRef, useState } from 'react'
 import { Check, CodeXml, Copy, X } from 'lucide-react'
 import css from './transition.css?raw'
 import run from './transition.js?raw'
 
 const files = import.meta.glob('./effects/*.js', { query: '?raw', import: 'default', eager: true })
 
-export function Code({ effect }: { effect: string }) {
+export function Code({ effect, openRef }: { effect: string, openRef?: React.Ref<()=>void> }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [tab, setTab] = useState<'JavaScript' | 'CSS'>('JavaScript')
   const [result, setResult] = useState('')
@@ -39,12 +39,14 @@ button.addEventListener('click', event => {
     }
   }
 
+  function open() {
+    setTab('JavaScript')
+    setResult('')
+    dialog.current?.showModal()
+  }
+  useImperativeHandle(openRef, () => open)
   return <>
-    <button className="code-link" onClick={() => {
-      setTab('JavaScript')
-      setResult('')
-      dialog.current?.showModal()
-    }}><CodeXml size={17} />View code</button>
+    <button className="code-link" onClick={event => { event.currentTarget.focus(); open() }}><CodeXml size={17} />View code</button>
     <dialog ref={dialog} aria-labelledby="code-title" onClick={event => {
       if (event.target === dialog.current) dialog.current?.close()
     }}>
