@@ -325,12 +325,102 @@ test('the landscape preserves the selected snippet through a theme switch', asyn
   await expect(cta).toBeFocused()
 })
 
+test('a different snippet opens at the beginning on a short screen', async ({page}) => {
+  await page.setViewportSize({width:568,height:320})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const view = page.getByRole('button', {name:'View code'})
+  const dialog = page.getByRole('dialog')
+  const pre = dialog.locator('pre')
+  await view.click()
+  await pre.evaluate(el => el.scrollTo(200,900))
+  await dialog.evaluate(el => el.scrollTo(0,150))
+  expect(await pre.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('3')
+  await page.getByRole('button', {name:'Get Curtain code'}).click()
+  await expect(dialog).toContainText('Curtain transition')
+  await expect.poll(() => dialog.evaluate(el => el.scrollTop)).toBe(0)
+  await expect.poll(() => pre.evaluate(el => [el.scrollLeft,el.scrollTop])).toEqual([0,0])
+})
+
+test('opening the same snippet before its queued close event resets the code pane', async ({page}) => {
+  const view = page.getByRole('button', {name:'View code'})
+  await page.keyboard.press('3')
+  await view.click()
+  const pre = page.getByRole('dialog').locator('pre')
+  await pre.evaluate(el => el.scrollTo(100,500))
+  expect(await pre.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await view.evaluate(button => {
+    if (!(button instanceof HTMLButtonElement)) throw Error('Missing code button')
+    document.querySelector('dialog')!.close()
+    button.click()
+  })
+  await expect.poll(() => pre.evaluate(el => [el.scrollLeft,el.scrollTop])).toEqual([0,0])
+  await expect(page.getByRole('dialog')).toContainText('Curtain transition')
+  await expect(page.getByRole('button', {name:'JavaScript'})).toHaveAttribute('aria-pressed','true')
+  await page.keyboard.press('Escape')
+  await expect(view).toBeFocused()
+  await expect.poll(() => theme(page)).toBe('dark')
+})
+
+test('a late clipboard result cannot label or select another tab', async ({page}) => {
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise<void>((resolve,reject) => {
+      window.addEventListener('finish-copy', event => {
+        if ((event as CustomEvent).detail) resolve()
+        else reject(new Error('Permission denied'))
+      }, {once:true})
+    })
+  })
+  await page.getByRole('button', {name:'View code'}).click()
+  const dialog = page.getByRole('dialog')
+  for (const success of [true,false]) {
+    await dialog.getByRole('button', {name:'Copy',exact:true}).click()
+    await dialog.getByRole('button', {name:success?'CSS':'JavaScript'}).click()
+    await page.evaluate(detail => window.dispatchEvent(new CustomEvent('finish-copy',{detail})), success)
+    await expect(dialog.locator('.copy')).toHaveText('Copy')
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('')
+  }
+})
+
+test('landscape and tablet speed and code controls keep their positions and keyboard focus', async ({page}) => {
+  for (const [width,height] of [[1024,640],[844,390],[768,1024]]) {
+    await page.setViewportSize({width,height})
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}))
+    const speed = page.getByRole('button', {name:/× speed$/})
+    if (width === 1024) await expect(speed).toBeInViewport({ratio:1})
+    await speed.scrollIntoViewIfNeeded()
+    await speed.press('Enter')
+    await expect(page.getByRole('listbox')).toBeInViewport({ratio:1})
+    await page.keyboard.press('End')
+    await page.keyboard.press('Enter')
+    await expect(speed).toHaveText('2× speed')
+    await expect(speed).toBeFocused()
+    const view = page.getByRole('button', {name:'View code'})
+    await view.press('Enter')
+    const close = page.getByRole('button', {name:'Close code'})
+    await expect(close).toBeFocused()
+    const before = await close.boundingBox()
+    await page.getByRole('button', {name:'CSS'}).press('Enter')
+    await expect(page.getByRole('button', {name:'CSS'})).toHaveAttribute('aria-pressed','true')
+    expect(await close.boundingBox()).toEqual(before)
+    await page.keyboard.press('Escape')
+    await expect(view).toBeFocused()
+  }
+})
+
 test('the footer switch plays the selected effect without losing the selection', async ({page}) => {
   await page.keyboard.press('4')
   await reveal(page)
+  await page.getByRole('button', {name:/× speed$/}).click()
+  await page.getByRole('option', {name:'0.5×', exact:true}).click()
   const toggle = page.getByRole('button', {name: /switch the valley theme/})
   await toggle.click()
-  await reveal(page)
+  await page.waitForFunction(() => document.getAnimations().some(a =>
+    a instanceof CSSAnimation && a.animationName === 'reveal-theme' &&
+    a.effect?.getTiming().duration === 1000 && a.effect.getTiming().direction === 'reverse'
+  ))
+  await page.waitForFunction(() => !document.documentElement.dataset.reveal)
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByRole('button', {name: 'Get Blinds code'})).toBeVisible()
   await page.emulateMedia({reducedMotion: 'reduce'})

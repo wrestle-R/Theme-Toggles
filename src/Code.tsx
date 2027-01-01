@@ -8,6 +8,7 @@ const files = import.meta.glob('./effects/*.js', { query: '?raw', import: 'defau
 export function Code({ effect, openRef }: { effect: string, openRef?: React.Ref<()=>void> }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [tab, setTab] = useState<'JavaScript' | 'CSS'>('JavaScript')
+  const [opening, setOpening] = useState(0)
   const [result, setResult] = useState('')
   const js = `// Load this script after a <button id="toggle">.
 // Add the CSS from the other tab and your [data-theme] colors.
@@ -29,20 +30,26 @@ button.addEventListener('click', event => {
   const content = tab === 'CSS' ? css : js
 
   async function copy() {
+    // Clipboard permission can resolve after switching tabs or reopening the dialog.
+    const code = dialog.current?.querySelector('code')
+    if (!code) return
     try {
       await navigator.clipboard.writeText(content)
-      setResult('Copied')
+      if (code.isConnected && dialog.current?.open) setResult('Copied')
     } catch {
-      const code = dialog.current?.querySelector('code')
-      if (code) window.getSelection()?.selectAllChildren(code)
+      if (!code.isConnected || !dialog.current?.open) return
+      window.getSelection()?.selectAllChildren(code)
       setResult('Copy selection manually')
     }
   }
 
   function open() {
+    // A rapid reopen can precede the previous native close event.
+    setOpening(n => n + 1)
     setTab('JavaScript')
     setResult('')
     dialog.current?.showModal()
+    dialog.current?.scrollTo(0, 0)
   }
   useImperativeHandle(openRef, () => open)
   return <>
@@ -60,7 +67,6 @@ button.addEventListener('click', event => {
             <button key={name} aria-pressed={name === tab} onClick={() => {
               setTab(name)
               setResult('')
-              dialog.current?.querySelector('pre')?.scrollTo(0, 0)
             }}>{name}</button>
           )}
           <button className="copy" onClick={copy}>
@@ -68,7 +74,7 @@ button.addEventListener('click', event => {
             <span aria-live="polite">{result || 'Copy'}</span>
           </button>
         </div>
-        <pre tabIndex={0}><code>{content}</code></pre>
+        <pre key={opening + tab} tabIndex={0}><code>{content}</code></pre>
       </div>
     </dialog>
   </>
