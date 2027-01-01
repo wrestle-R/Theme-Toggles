@@ -372,6 +372,68 @@ test('scroll lifts the keycaps and rewinding returns them to their sockets', asy
   await expect.poll(async () => (await pixel.boundingBox())!.y).toBeCloseTo(top,0)
 })
 
+test('lifted keys leave every group button reachable on desktop and mobile', async ({page}) => {
+  for (const [width,height] of [[1280,844],[390,844],[320,568],[844,390],[568,320]]) {
+    await page.setViewportSize({width,height})
+    for (const fraction of [0, .16, .34]) {
+      await page.locator('.hero').evaluate((hero, fraction) => scrollTo({
+        top:Math.max(0, hero.getBoundingClientRect().height-innerHeight)+innerHeight*fraction, behavior:'instant'
+      }), fraction)
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const blocked = await page.locator('.deck button, .details .code-link').evaluateAll(items => items.filter(button => {
+        const box = button.getBoundingClientRect()
+        return !button.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2))
+      }).map(button => button.textContent))
+      expect(blocked, `${width}px at ${fraction}`).toEqual([])
+    }
+  }
+})
+
+test('on a short screen the speed list stays usable and releases shortcuts after scrolling away', async ({page}) => {
+  await page.setViewportSize({width:320, height:568})
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-opening','playing')
+  await page.keyboard.press('2')
+  await expect(page.locator('html')).not.toHaveAttribute('data-opening',/.+/)
+  await reveal(page)
+  await page.evaluate(() => scrollTo({top:280, behavior:'instant'}))
+  const speed = page.getByRole('button', {name:/× speed$/})
+  await expect(speed).toBeInViewport({ratio:1})
+  await speed.press('Enter')
+  const list = page.getByRole('listbox')
+  await expect(list).toBeInViewport({ratio:1})
+  await list.press('End')
+  await list.press('Enter')
+  await expect(speed).toHaveText('2× speed')
+  await speed.press('Enter')
+  await expect(list).toBeFocused()
+  await page.locator('#usage').evaluate(el => el.scrollIntoView({behavior:'instant'}))
+  await expect(list).toBeHidden()
+  await page.keyboard.press('4')
+  await expect(page.getByRole('button', {name:'Get Blinds code'})).toBeVisible()
+})
+
+test('narrow snippet cards show their names and keep group keyboard focus in Snippets', async ({page}) => {
+  await page.setViewportSize({width:320,height:568})
+  const guide = page.locator('#usage')
+  await guide.evaluate(el => el.scrollIntoView({behavior:'instant'}))
+  for (const [group,names] of Object.entries(groups)) {
+    const picker = guide.getByRole('button', {name:group, exact:true})
+    await expect(picker).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByRole('region').getByRole('button', {name:group,exact:true})).toHaveAttribute('aria-pressed','true')
+    await expect(guide.getByRole('button', {name:'Get '+names[0]+' code'})).toBeVisible()
+    const labels = await guide.locator('.hand strong').evaluateAll(items => items.filter(label => {
+      const box = label.getBoundingClientRect()
+      const card = label.parentElement!.getBoundingClientRect()
+      return box.width > 0 && box.left >= card.left && box.right <= card.right
+    }).map(label => label.textContent))
+    expect(labels).toEqual(names)
+    await guide.getByRole('button', {name:'Select '+names[0]+' snippet'}).press('ArrowRight')
+    await expect(guide.locator('.banks [aria-pressed=true]')).toBeFocused()
+    await expect(guide.locator('.banks [aria-pressed=true]')).toBeInViewport()
+  }
+})
+
 test('each mobile card plays its transition and updates the deck and snippet', async ({page}) => {
   await page.setViewportSize({width: 360, height: 740})
   const initial = await theme(page)

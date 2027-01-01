@@ -37,13 +37,17 @@ function App() {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
         event.preventDefault()
-        const picker = document.activeElement?.closest('.banks') ?? document.querySelector('.banks')
+        const picker = document.activeElement?.closest('.guide, .hero')?.querySelector('.banks')
+          ?? document.querySelector('.banks')
         const buttons = Array.from(picker?.querySelectorAll('button') ?? [])
         const current = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true')
         const direction = event.key === 'ArrowRight' ? 1 : -1
         const button = buttons[(current + direction + buttons.length) % buttons.length]
         button?.click()
-        button?.focus({preventScroll: true})
+        // Stop an in-flight focus scroll from the previous card before moving focus.
+        window.scrollTo({top: window.scrollY, behavior: 'instant'})
+        button?.focus({preventScroll:true})
+        button?.scrollIntoView({block: 'nearest', behavior: 'instant'})
       }
       if (/^[1-6]$/.test(event.key)) {
         keys.current?.querySelectorAll('button')[Number(event.key) - 1].click()

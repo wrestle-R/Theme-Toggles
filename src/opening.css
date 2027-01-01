@@ -34,6 +34,7 @@ h1 .landscape .opening-mark {display:none;position:absolute;inset:0;margin:auto;
 [data-opening="playing"] .sticker {animation:pop .73s 1.7s cubic-bezier(.2,1.25,.4,1) both}
 [data-opening="playing"] .night {animation-delay:1.8s}
 [data-opening="playing"] .deck {animation:seat-deck .73s 1.6s var(--ease) both}
+[data-opening] .sockets i::before {visibility:hidden}
 [data-opening="playing"] .key {
   animation:seat-key .48s calc(1.81s + var(--slot,0) * 55ms) cubic-bezier(.25,.82,.34,1.17) both;
 }

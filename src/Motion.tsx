@@ -20,14 +20,19 @@ export function useMotion() {
     const title = stage.querySelectorAll<HTMLElement>('h1 span')
     const stickers = stage.querySelectorAll<HTMLElement>('.sticker')
     const deck = stage.querySelector<HTMLElement>('.deck')!
+    const groups = deck.querySelector<HTMLElement>('.banks')!
+    const legend = deck.querySelector<HTMLElement>('.legend')!
     const landscape = stage.querySelector<HTMLElement>('.landscape')!
     const intro = stage.querySelector<HTMLElement>('.subtitle')!
     let pending = 0
     let overflow = 0
+    let maxRise = 0
     function measure() {
       // On short displays, make the bottom controls reachable before pinning.
       overflow = Math.max(0,hero.offsetHeight - innerHeight)
       hero.style.top = -overflow+'px'
+      // Leave space above the floating picker on short landscape screens.
+      maxRise = Math.min(innerWidth < 740 ? 44 : 104, Math.max(0, deck.offsetTop - overflow) / 1.1)
       schedule()
     }
     const size = new ResizeObserver(measure)
@@ -46,7 +51,6 @@ export function useMotion() {
         word.style.translate = `${side*p*68}vw ${-p*8}vh`
         word.style.rotate = side*p*24+'deg'
       })
-      intro.style.opacity = String(1-clamp(p*2.4))
       landscape.style.scale = String(1+p*(mobile?1.4:.55))
       stickers.forEach((item,i) => {
         const side = i ? -1 : 1
@@ -55,13 +59,22 @@ export function useMotion() {
       })
       deck.style.translate = '0 '+p*2+'vh'
       deck.style.scale = String(1-.1*p)
+      let highest = 0
       keys.forEach((key,i) => {
-        const lift = clamp((progress-i*.064)/.64)
+        // Lift both rows together on narrow screens so the lower labels stay clear.
+        const slot = innerWidth <= 620 ? i%3 : i
+        const lift = clamp((progress-slot*.064)/.64)
         const arc = Math.sin(lift*Math.PI)
-        key.style.translate = `${(i%3-1)*arc*6}px ${-arc*(mobile?44:135)}px`
-        key.style.rotate = (i%2?1:-1)*arc*14+'deg'
+        const rise = arc*maxRise
+        highest = Math.max(highest, rise)
+        key.style.translate = `${(i%3-1)*arc*6}px ${-rise}px`
+        key.style.rotate = (slot%2?1:-1)*arc*14+'deg'
         key.style.zIndex = String(10-i)
       })
+      // Keep the group buttons above the moving keycaps, including their tilted corners.
+      groups.style.translate = `0 ${-highest*1.1}px`
+      legend.style.opacity = String(1-clamp(highest/24))
+      intro.style.opacity = String(1-clamp(Math.max(p*2.4, highest/38)))
     }
     function schedule() { if (!pending) pending=requestAnimationFrame(update) }
     measure()
