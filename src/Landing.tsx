@@ -1,5 +1,6 @@
 import { effectCount } from './banks'
 import { Valley } from './Valley'
+import { Agent } from './Agent'
 import { DayDreamers, type ThemeControls } from './Characters'
 import { ArrowUp, CodeXml } from 'lucide-react'
 
@@ -75,6 +76,7 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
         </button>
       </div>
     </section>
+    <Agent/>
     <footer>
       <div className="foot-links" data-enter>
         <div>
@@ -85,6 +87,7 @@ export function Guide({picker, effects, index, play, openCode, toggle, night}: G
           <h3>Explore</h3>
           <a href="#playground">Playground</a>
           <a href="#usage">Snippets</a>
+          <a href="#skill">Agent skill</a>
         </div>
         <div>
           <h3>Project</h3>

@@ -1,6 +1,6 @@
 import { glyphs } from './glyphs'
 
-const modules = import.meta.glob('./effects/*.js', { eager: true, import: 'frames' })
+const modules = import.meta.glob('../skills/theme-toggle/engine/effects/*.js', { eager: true, import: 'frames' })
 
 function bank(name: string, keys: (keyof typeof glyphs)[]) {
   return {
@@ -8,7 +8,7 @@ function bank(name: string, keys: (keyof typeof glyphs)[]) {
     effects: keys.map(id => ({
       name: id === 'tv' ? 'TV' : id[0].toUpperCase() + id.slice(1),
       icon: glyphs[id],
-      frames: modules[`./effects/${id}.js`],
+      frames: modules[`../skills/theme-toggle/engine/effects/${id}.js`],
     })),
   }
 }

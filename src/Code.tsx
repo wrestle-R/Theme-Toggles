@@ -1,9 +1,9 @@
 import { useImperativeHandle, useRef, useState } from 'react'
 import { Check, CodeXml, Copy, X } from 'lucide-react'
-import css from './transition.css?raw'
-import run from './transition.js?raw'
+import css from '../skills/theme-toggle/engine/transition.css?raw'
+import run from '../skills/theme-toggle/engine/transition.js?raw'
 
-const files = import.meta.glob('./effects/*.js', { query: '?raw', import: 'default', eager: true })
+const files = import.meta.glob('../skills/theme-toggle/engine/effects/*.js', { query: '?raw', import: 'default', eager: true })
 
 export function Code({ effect, openRef }: { effect: string, openRef?: React.Ref<()=>void> }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -12,7 +12,7 @@ export function Code({ effect, openRef }: { effect: string, openRef?: React.Ref<
   const [result, setResult] = useState('')
   const js = `// Load this script after a <button id="toggle">.
 // Add the CSS from the other tab and your [data-theme] colors.
-${files['./effects/' + effect.toLowerCase() + '.js']}
+${files['../skills/theme-toggle/engine/effects/' + effect.toLowerCase() + '.js']}
 ${run}
 const button = document.getElementById('toggle')
 const root = document.documentElement

@@ -584,3 +584,26 @@ test('the opening hands off to the same switch and can be skipped', async ({ pag
   await page.reload()
   await expect(root).not.toHaveAttribute('data-opening',/.+/)
 })
+
+test('the agent command follows the chosen agent and copies exactly', async ({page, context, browserName}) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const skill = page.locator('#skill')
+  await skill.scrollIntoViewIfNeeded()
+  const command = skill.getByRole('group', {name: 'Command'})
+  await expect(command).toHaveText('npx skills use wrestle-R/Theme-Toggles@theme-toggle --agent claude-code')
+  await skill.getByRole('button', {name: 'Codex'}).click()
+  await expect(command).toHaveText('npx skills use wrestle-R/Theme-Toggles@theme-toggle --agent codex')
+  // Arrow keys here must not reach the deck's group shortcuts.
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.deck').getByRole('button', {name: 'Classic'})).toHaveAttribute('aria-pressed', 'true')
+  await skill.getByRole('button', {name: 'Copy'}).click()
+  await expect(skill.getByRole('button', {name: /^Cop(ied|y manually)$/})).toBeVisible()
+  if (browserName === 'chromium')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await command.textContent())
+  await page.setViewportSize({width: 320, height: 700})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  for (const dark of [false, true]) {
+    await page.evaluate(next => { document.documentElement.dataset.theme = next ? 'dark' : 'light' }, dark)
+    expect((await new AxeBuilder({page}).include('#skill').analyze()).violations).toEqual([])
+  }
+})

@@ -13,8 +13,8 @@ import { SkeuoKeyButton } from './ui/skeuo-key-button'
 import { Code } from './Code'
 import { clack } from './sound'
 import { banks, effectCount } from './banks'
-import { transition } from './transition'
-import './transition.css'
+import { transition } from '../skills/theme-toggle/engine/transition'
+import '../skills/theme-toggle/engine/transition.css'
 import './style.css'
 
 function App() {
@@ -137,7 +137,7 @@ function App() {
       }}>
         {menu ? <X size={19}/> : <Menu size={19}/>}
       </button>
-      <nav id="links" className={menu ? 'open' : ''} onClick={()=>setMenu(false)}><a href="#playground">Playground</a><a href="#usage">Snippets</a></nav>
+      <nav id="links" className={menu ? 'open' : ''} onClick={()=>setMenu(false)}><a href="#playground">Playground</a><a href="#usage">Snippets</a><a href="#skill">Agent skill</a></nav>
       <div className="tools">
         <button className="tool sound" aria-label="Dark mode" aria-pressed={night} onClick={e=>play(index,e,true)}>
           {night ? <Sun/> : <Moon/>}

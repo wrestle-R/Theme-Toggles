@@ -14,6 +14,24 @@ Choose a card in **Pick a transition** to switch themes with that effect. The de
 
 The theme switches instantly if you use reduced motion or your browser lacks the View Transition API.
 
+## Let your agent add one
+
+Run this in your project:
+
+```sh
+npx skills use wrestle-R/Theme-Toggles@theme-toggle --agent claude-code
+```
+
+It opens Claude Code with the `theme-toggle` skill. The skill reads your styles and motion, picks the effect that fits, matches its speed and easing to yours, and wires it into your existing theme setup. Use `--agent codex` for Codex.
+
+To keep the skill in your project, or to use it with another agent:
+
+```sh
+npx skills add wrestle-R/Theme-Toggles --skill theme-toggle
+```
+
+The effects and the code that runs them live in `skills/theme-toggle/engine`. The site imports them from there. When you add or retime an effect, update `skills/theme-toggle/references/effects.md` too.
+
 ## Run it locally
 
 Use Node.js 22.22.2 or newer.

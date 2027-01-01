@@ -18,6 +18,8 @@ The keys have a recessed mount, a visible sidewall and a moving face. Scrolling 
 
 The sky changes through a two-layer sunburst centered on the press. Each numbered key runs its own transition in both directions. Keep the copied JavaScript and CSS independent of the landing page.
 
+The agent command sits below the snippet cards in the same kind of case as the deck. Its agent picker reuses the group switch, and its copy button uses the orange key.
+
 ## Illustration
 
 Three cloud layers frame the painted sky. Use the same cloud tint in the opening and playground. Keep the center clear for the heading and controls. Both pairs of sun and moon controls use the same SVG linework. The pair beside the code button rises on hover or keyboard focus.
