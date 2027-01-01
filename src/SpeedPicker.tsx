@@ -12,12 +12,23 @@ export function SpeedPicker({speed, onChange}: {speed: number, onChange: (speed:
 
   useEffect(() => {
     if (!open) return
-    root.current?.querySelector<HTMLElement>('[role=listbox]')?.focus({preventScroll:true})
+    const list = root.current!.querySelector<HTMLElement>('[role=listbox]')!
+    list.focus({preventScroll:true})
+    list.scrollIntoView({block:'nearest', behavior:'instant'})
+    // Scrolling away must release the list's keyboard shortcuts.
+    const visibility = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.intersectionRatio < .5)) setOpen(false)
+    }, {threshold:.5})
+    visibility.observe(list)
+    visibility.observe(trigger.current!)
     function dismiss(event: PointerEvent) {
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }
     document.addEventListener('pointerdown', dismiss)
-    return () => document.removeEventListener('pointerdown', dismiss)
+    return () => {
+      visibility.disconnect()
+      document.removeEventListener('pointerdown', dismiss)
+    }
   }, [open])
 
   function show() {
@@ -61,7 +72,7 @@ export function SpeedPicker({speed, onChange}: {speed: number, onChange: (speed:
     </button>
     {open && <div id="speeds" role="listbox" aria-label="Transition speed" aria-orientation="horizontal"
       aria-activedescendant={'rate-'+cursor} tabIndex={-1} onKeyDown={handleKey}
-      onMouseDown={event => event.preventDefault()} onMouseLeave={() => setCursor(rates.indexOf(speed))}>
+      onMouseDown={event => event.preventDefault()}>
       <div className="speed-scale" aria-hidden="true">
         <i style={{translate:cursor*100+'%'}}/>
       </div>

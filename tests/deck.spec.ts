@@ -291,6 +291,27 @@ test('speed picker supports arrows, cancellation and outside clicks on a narrow 
   await expect(list).toBeHidden()
 })
 
+test('the open speed list stays accessible and retains keyboard intent when the pointer leaves', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
+  const speed = page.getByRole('button', {name:/× speed$/})
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') {
+      await page.keyboard.press('2')
+      await reveal(page)
+    }
+    await speed.click()
+    const list = page.getByRole('listbox')
+    await expect(list).toBeFocused()
+    const {violations} = await new AxeBuilder({page}).include('#speeds').analyze()
+    expect(violations.map(v => v.id)).toEqual([])
+    await list.getByRole('option', {name:'0.5×', exact:true}).hover()
+    await page.keyboard.press('End')
+    await page.mouse.move(0,0)
+    await page.keyboard.press('Enter')
+    await expect(speed).toHaveText('2× speed')
+  }
+})
+
 test('the landscape preserves the selected snippet through a theme switch', async ({ page }) => {
   await page.keyboard.press('4')
   await reveal(page)
