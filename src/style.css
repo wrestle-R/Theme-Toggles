@@ -308,6 +308,8 @@ kbd {
 }
 .deck .key:active { transform: translateY(3px) }
 .deck .key:active button { transform: translateY(4px) }
+/* Capture the same resting key in both snapshots, including on touch release. */
+[data-reveal] .deck .key, [data-reveal] .deck .key button {transition:none;transform:none}
 .deck .key button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px }
 .details {
   color: var(--muted);

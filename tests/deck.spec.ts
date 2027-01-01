@@ -29,8 +29,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const [group, effects] of Object.entries(groups)) {
-  test(`${group} keys reveal the opposite theme in both directions`, async ({page}) => {
-    test.setTimeout(60_000)
+  test(`${group} keys reveal the opposite theme in both directions`, async ({page, browserName}) => {
+    // Software-rendered WebKit can take several seconds per snapshot pair.
+    test.setTimeout(browserName === 'webkit' ? 120_000 : 60_000)
     await page.getByRole('region').getByRole('button', {name: group, exact: true}).click()
     const initial = await theme(page)
     for (const name of effects) {
@@ -62,6 +63,19 @@ test('arrow keys wrap between groups without changing the theme', async ({page})
   expect(await theme(page)).toBe(initial)
 })
 
+test('the outgoing and incoming themes highlight the same new effect', async ({page}) => {
+  const wave = page.getByRole('button', {name:'Wave', exact:true})
+  const beforeCapture = await wave.evaluate(button => {
+    if (!(button instanceof HTMLButtonElement)) throw Error('Missing Wave key')
+    button.click()
+    return [...document.querySelectorAll('.tray [aria-pressed=true]')].map(key => key.textContent)
+  })
+  expect(beforeCapture).toHaveLength(1)
+  expect(beforeCapture[0]).toContain('Wave')
+  await reveal(page)
+  await expect(wave).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('a pending reveal cannot select a key in a different group', async ({page}) => {
   const wave = await page.getByRole('region').getByRole('button', {name: 'Wave', exact: true}).elementHandle()
   const shapes = await page.getByRole('region').getByRole('button', {name: 'Shapes', exact: true}).elementHandle()
@@ -78,7 +92,9 @@ test('a pending reveal cannot select a key in a different group', async ({page})
 test('quick shortcuts settle on the last choice and preserve tap count', async ({page}) => {
   for (const digit of '1234565') await page.keyboard.press(digit)
   await expect(page.getByRole('button', {name: 'Diagonal', exact:true})).toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(() => theme(page)).toBe('dark')
+  // Selection updates before snapshot capture. Check the theme once the last reveal settles.
+  await page.waitForFunction(() => !document.documentElement.dataset.reveal)
+  expect(await theme(page)).toBe('dark')
   await page.getByRole('button', {name: 'View code'}).click()
   await expect(page.getByRole('dialog')).toContainText('Diagonal transition')
   await page.keyboard.press('1')
@@ -160,6 +176,53 @@ for (const [group, effects] of Object.entries(groups)) {
 
 test.describe('touch input', () => {
   test.use({ hasTouch: true, viewport: {width: 390, height: 844} })
+  test('a slow reveal yields to the speed picker on the first tap', async ({ page }) => {
+    const speed = page.getByRole('button', {name:/× speed$/})
+    await speed.tap()
+    await page.getByRole('option', {name:'0.25×', exact:true}).tap()
+    await page.keyboard.press('ArrowLeft')
+    const rect = (await speed.boundingBox())!
+    await page.keyboard.press('1')
+    await page.waitForFunction(() => document.getAnimations().some(a =>
+      a instanceof CSSAnimation && a.animationName === 'reveal-theme'))
+    await page.touchscreen.tap(rect.x+rect.width/2, rect.y+rect.height/2)
+    await expect(page.locator('html')).not.toHaveAttribute('data-reveal', /.+/, {timeout:3000})
+    await expect(page.getByRole('listbox')).toBeFocused()
+    await page.getByRole('option', {name:'2×', exact:true}).tap()
+    await expect(speed).toHaveText('2× speed')
+    await expect(page.getByRole('button', {name:'Get Parallax code'})).toBeVisible()
+  })
+
+  test('the footer accepts a second tap during a reveal exactly once', async ({page}) => {
+    const initial = await theme(page)
+    await page.getByRole('button', {name:/× speed$/}).tap()
+    await page.getByRole('option', {name:'0.25×', exact:true}).tap()
+    const footer = page.getByRole('button', {name:/switch the valley theme/})
+    await footer.scrollIntoViewIfNeeded()
+    const box = (await footer.boundingBox())!
+    await footer.tap()
+    await page.waitForFunction(() => document.getAnimations().some(a =>
+      a instanceof CSSAnimation && a.animationName === 'reveal-theme'))
+    await page.touchscreen.tap(box.x+box.width/2, box.y+box.height/2)
+    await page.waitForFunction(() => !document.documentElement.dataset.reveal)
+    expect(await theme(page)).toBe(initial)
+    await expect(footer).toHaveAttribute('aria-pressed','false')
+  })
+
+  test('a tap during a reveal opens View code without dismissing it again', async ({page}) => {
+    await page.getByRole('button', {name:/× speed$/}).tap()
+    await page.getByRole('option', {name:'0.25×', exact:true}).tap()
+    const box = (await page.getByRole('button', {name:'View code'}).boundingBox())!
+    await page.keyboard.press('6')
+    await page.waitForFunction(() => document.getAnimations().some(a =>
+      a instanceof CSSAnimation && a.animationName === 'reveal-theme'))
+    await page.touchscreen.tap(box.x+box.width/2, box.y+box.height/2)
+    await page.waitForFunction(() => !document.documentElement.dataset.reveal)
+    await expect(page.getByRole('dialog')).toContainText('Wave transition')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', {name:'View code'})).toBeFocused()
+  })
+
   test('a second tap during the reveal reaches the next key', async ({page}) => {
     const initial = await theme(page)
     const wave = page.getByRole('button', { name: 'Wave', exact:true })

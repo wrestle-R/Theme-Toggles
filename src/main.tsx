@@ -52,14 +52,17 @@ function App() {
     // Some browsers send pointer events to <html> while a snapshot is on top.
     // The controls stay in place between themes, so their bounds still apply.
     // WebKit can also deliver a native click to the control after this fallback.
-    let forwarded: HTMLElement | undefined
-    function clearForwarded() { forwarded = undefined }
+    let forwarded = false
+    function clearForwarded() { forwarded = false }
+    function guardMouseDown(event: MouseEvent) {
+      // A tap can synthesize a mouse press after the forwarded click has moved focus.
+      if (forwarded && event.isTrusted) event.preventDefault()
+    }
     function guardClick(event: MouseEvent) {
       if (!event.isTrusted || !event.detail || !forwarded) return
-      if (event.composedPath().includes(forwarded)) {
-        event.preventDefault()
-        event.stopPropagation()
-      }
+      // The native click can land on a dialog just opened by this same tap.
+      event.preventDefault()
+      event.stopPropagation()
       clearForwarded()
     }
     function onSnapshotRelease(event: PointerEvent) {
@@ -68,7 +71,7 @@ function App() {
         const box = control.getBoundingClientRect()
         if (event.clientX >= box.left && event.clientX <= box.right &&
             event.clientY >= box.top && event.clientY <= box.bottom) {
-          forwarded = control
+          forwarded = true
           control.click()
           break
         }
@@ -76,11 +79,13 @@ function App() {
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', clearForwarded, true)
+    document.addEventListener('mousedown', guardMouseDown, true)
     document.addEventListener('click', guardClick, true)
     document.addEventListener('pointerup', onSnapshotRelease)
     return () => {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', clearForwarded, true)
+      document.removeEventListener('mousedown', guardMouseDown, true)
       document.removeEventListener('click', guardClick, true)
       document.removeEventListener('pointerup', onSnapshotRelease)
     }
@@ -93,15 +98,13 @@ function App() {
     const y = event.detail ? event.clientY : rect.top + rect.height / 2
     const next = !dark.current
     dark.current = next
+    // Both snapshots should highlight the same effect, even during a slow wipe.
+    if (!signature && i !== index) flushSync(() => setSelection({ bank, index: i }))
     document.documentElement.toggleAttribute('data-sunburst',signature)
     skipReveal.current = transition(signature ? sunburst : effects[i].frames, { dark: next, x, y, speed }, () => {
       document.documentElement.dataset.theme = next ? 'dark' : 'light'
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#101820' : '#faf9f5')
-      flushSync(() => {
-        setNight(next)
-        // A group change can land while the browser captures the outgoing page.
-        if (!signature) setSelection(current => current.bank === bank ? { bank, index: i } : current)
-      })
+      flushSync(() => setNight(next))
     })
   }
 
@@ -124,7 +127,10 @@ function App() {
       }
     }} onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false)}}>
       <Brand/>
-      <button className="tool menu" aria-label="Navigation" aria-expanded={menu} aria-controls="links" onClick={()=>setMenu(!menu)}>
+      <button className="tool menu" aria-label="Navigation" aria-expanded={menu} aria-controls="links" onClick={()=>{
+        skipReveal.current?.()
+        setMenu(!menu)
+      }}>
         {menu ? <X size={19}/> : <Menu size={19}/>}
       </button>
       <nav id="links" className={menu ? 'open' : ''} onClick={()=>setMenu(false)}><a href="#playground">Playground</a><a href="#usage">Snippets</a></nav>
@@ -177,7 +183,7 @@ function App() {
             </div>
           </div>
         </section>
-        <div className="details">
+        <div className="details" onClickCapture={()=>skipReveal.current?.()}>
           <button className="code-link sound" aria-label="Key sounds" title={sound ? 'Mute keys' : 'Enable key sounds'}
             aria-pressed={sound} onClick={() => {
               if (!sound) clack()
@@ -188,7 +194,10 @@ function App() {
         </div>
       </div>
       </div>
-      <Guide picker={picker} toggle={e=>play(index,e,true)} night={night} effects={effects} index={index} play={play} openCode={()=>code.current()}/>
+      <Guide picker={picker} toggle={e=>play(index,e,true)} night={night} effects={effects} index={index} play={play} openCode={()=>{
+        skipReveal.current?.()
+        code.current()
+      }}/>
     </main>
   </>
 }
