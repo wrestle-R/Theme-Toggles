@@ -2,6 +2,7 @@ export interface Effect {
   duration: number
   easing?: string
   reverse?: boolean
+  over?: boolean
   steps?: number
   clip?: [string, string]
   draw?: (t: number) => string | Record<string, string | number>
