@@ -1,6 +1,6 @@
 ---
 name: theme-toggle
-description: Add an animated light/dark theme toggle that fits the project it lands in. Reads the project's styling, motion and stack, picks one of 36 View Transition effects, tunes its speed and easing to match, and wires it into the existing theme setup. Use when the user wants a theme toggle, a dark mode switch, a light/dark transition, or a better animation on a toggle they already have.
+description: Add an animated light/dark theme toggle that fits the project it lands in. Reads the project's styling, motion and stack, picks one of 42 View Transition effects, tunes its speed and easing to match, and wires it into the existing theme setup. Use when the user wants a theme toggle, a dark mode switch, a light/dark transition, or a better animation on a toggle they already have.
 ---
 
 # Theme toggle
@@ -13,7 +13,7 @@ Paths below are relative to this skill's folder:
 
 - `engine/switch.js` and `engine/switch.css`: what the toggle calls. Handles the press position, quick second presses, keyboard focus and reduced motion.
 - `engine/transition.js` and `engine/transition.css`: the runner behind it.
-- `engine/effects/<name>.js`: 36 effects. Copy the one you choose as `effect.js`.
+- `engine/effects/<name>.js`: 42 effects. Copy the one you choose as `effect.js`.
 - `engine/*.d.ts`: types. Copy them if the project runs the TypeScript compiler, and skip them otherwise.
 - `references/effects.md`: what each effect looks like, suits and costs. Read it in step 2.
 - `references/wiring.md`: recipes for each stack and the bugs to avoid. Read it in step 4.
