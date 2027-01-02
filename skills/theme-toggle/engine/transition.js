@@ -30,7 +30,7 @@ export function transition(frames, options, applyTheme) {
   document.head.append(style)
   const ms = effect.duration / (options.speed ?? 1)
   root.style.setProperty('--timing', ms + 'ms ' + (effect.easing ?? 'linear'))
-  root.dataset.reveal = effect.exit ? 'both' : effect.reverse ? 'old' : 'new'
+  root.dataset.reveal = effect.over ? 'over' : effect.exit ? 'both' : effect.reverse ? 'old' : 'new'
   const change = document.startViewTransition(applyTheme)
   change.ready.catch(() => {}) // A resize or another tap can skip a capture.
   const skip = () => change.skipTransition()

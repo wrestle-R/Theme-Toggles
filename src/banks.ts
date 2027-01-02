@@ -20,6 +20,7 @@ export const banks = [
   bank('Fluid', ['ink', 'drip', 'ripple', 'bloom', 'bubbles', 'tide']),
   bank('Film', ['tv', 'glitch', 'tear', 'flip', 'slide', 'tunnel']),
   bank('Depth', ['parallax', 'cube', 'stack', 'focus', 'orbit', 'zoom']),
+  bank('Lens', ['blink', 'leaf', 'loupe', 'polaroid', 'fracture', 'diopter']),
 ]
 
 export const effectCount = banks.reduce((count, bank) => count + bank.effects.length, 0)

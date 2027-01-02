@@ -17,3 +17,12 @@
 [data-reveal="both"]::view-transition-old(root) {
   animation: leave-theme var(--timing) both;
 }
+[data-reveal="over"]::view-transition { background: #111110; }
+[data-reveal="over"]::view-transition-old(root) {
+  z-index: 2;
+  animation: leave-theme var(--timing) both;
+}
+[data-reveal="over"]::view-transition-new(root) {
+  z-index: 1;
+  animation: reveal-theme var(--timing) both;
+}

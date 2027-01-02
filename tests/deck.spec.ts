@@ -8,6 +8,7 @@ const groups = {
   Fluid: ['Ink', 'Drip', 'Ripple', 'Bloom', 'Bubbles', 'Tide'],
   Film: ['TV', 'Glitch', 'Tear', 'Flip', 'Slide', 'Tunnel'],
   Depth: ['Parallax', 'Cube', 'Stack', 'Focus', 'Orbit', 'Zoom'],
+  Lens: ['Blink', 'Leaf', 'Loupe', 'Polaroid', 'Fracture', 'Diopter'],
 }
 
 async function theme(page: Page) {
@@ -50,10 +51,10 @@ for (const [group, effects] of Object.entries(groups)) {
 test('arrow keys wrap between groups without changing the theme', async ({page}) => {
   const initial = await theme(page)
   await page.keyboard.press('ArrowLeft')
-  await expect(page.getByRole('region').getByRole('button', {name: 'Depth', exact: true})).toBeFocused()
+  await expect(page.getByRole('region').getByRole('button', {name: 'Lens', exact: true})).toBeFocused()
   await page.keyboard.press('1')
   await reveal(page)
-  await expect(page.getByRole('region').getByRole('button', {name: 'Parallax', exact: true})).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('region').getByRole('button', {name: 'Blink', exact: true})).toHaveAttribute('aria-pressed', 'true')
   expect(await theme(page)).toBe('dark')
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('region').getByRole('button', {name: 'Classic', exact: true})).toBeFocused()

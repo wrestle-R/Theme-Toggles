@@ -61,4 +61,11 @@ export const glyphs = {
   orbit: <g transform="rotate(-32 21 21)"><circle cx="21" cy="21" r="9"/>
     <ellipse cx="21" cy="21" rx="20" ry="5" fill="none" stroke="currentColor" strokeWidth="2.5"/></g>,
   zoom: <path d="M3 3H17V7H10L18 15 15 18 7 10V17H3ZM39 3V17H35V10L27 18 24 15 32 7H25V3ZM3 39V25H7V32L15 24 18 27 10 35H17V39ZM39 39H25V35H32L24 27 27 24 35 32V25H39Z"/>,
+  blink: <g><path d="M3 21C9 10 33 10 39 21 33 32 9 32 3 21Z" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round"/><circle cx="21" cy="21" r="6"/></g>,
+  leaf: <g fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round"><circle cx="21" cy="21" r="16.5"/>{range(8).map(i =>
+    <path key={i} d="M21 5Q29 14 25 22" transform={`rotate(${i * 45} 21 21)`}/>)}</g>,
+  loupe: <g fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"><circle cx="18" cy="18" r="12"/><path d="M27 27 38 38"/><path d="M12.5 14a6 6 0 0 1 6-2" strokeWidth="2.2"/></g>,
+  polaroid: <g fill="none" stroke="currentColor" strokeWidth="2.9" strokeLinejoin="round"><rect x="7" y="4" width="28" height="34" rx="2.5"/><rect x="11" y="8" width="20" height="19" fill="currentColor"/></g>,
+  fracture: <path fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinejoin="round" d="M21 21 6 5M21 21 36 7M21 21 39 27M21 21 23 39M21 21 4 29M12 12l16-3 7 15-13 9-12-8Z"/>,
+  diopter: <g fill="none" stroke="currentColor" strokeWidth="2.8"><circle cx="21" cy="21" r="16.5"/><path d="M9 33 33 9" strokeWidth="3.2"/><path d="M12 16a10 10 0 0 1 6-5" strokeWidth="2.2" opacity=".7"/></g>,
 }

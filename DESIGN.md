@@ -1,6 +1,6 @@
 # Theme Toggles
 
-The playground is the landing page. The six physical keys and the six cards share a group and a selected effect. A visitor can try one of 36 effects at the top of the page and copy its code at the bottom. The illustrated switch, header button, suns and moons change the theme without changing that selection.
+The playground is the landing page. The six physical keys and the six cards share a group and a selected effect. A visitor can try one of 42 effects at the top of the page and copy its code at the bottom. The illustrated switch, header button, suns and moons change the theme without changing that selection.
 
 ## Color and type
 

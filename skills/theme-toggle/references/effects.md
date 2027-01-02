@@ -1,4 +1,4 @@
-# The 36 effects
+# The 42 effects
 
 **Time** is the effect's original duration in ms. **Build** tells you whether its easing can change (see step 3 of `SKILL.md`): `clip` and `move` can, `draw` and `steps` can't. **Origin** is where it starts. **Volume** runs from 1 (barely noticed) to 5 (the main event).
 
@@ -12,7 +12,7 @@
 | Soft cards and medium corners, a typical SaaS app | Radial, Wave, Focus |
 | Pills, blobs, rounded type | Bubbles, Bloom, Ink, Tide |
 | Long reading, serif type, wide margins | Focus, Wave, Curtain |
-| Photography, film or video | Focus, Iris, TV, Tear |
+| Photography, film or video | Focus, Iris, TV, Tear, Leaf, Loupe, Polaroid, Diopter |
 | Layers, sheets and strong shadows | Stack, Parallax, Zoom |
 | A horizontal flow, slides or onboarding | Parallax, Slide, Cube |
 | Halftone, print or comic styling | Dots, Tear, Star |
@@ -73,11 +73,19 @@ This is a place to start, not a lookup. What the product is for can overrule its
 | Focus | One page blurs out as the other sharpens | 680 | steps | whole page | 1 |
 | Orbit | The new page swings in around a bottom corner | 900 | move | corner | 5 |
 | Zoom | The camera pushes into the button, or pulls out | 760 | move | press | 4 |
+| Blink | A curved eyelid shutter closes to a slit, pauses dark, and opens | 880 | steps | center | 4 |
+| Leaf | Eight curved shutter blades twist shut to black and spiral open | 980 | steps | center | 4 |
+| Loupe | A magnifying glass glides over the blurred old page and settles | 1260 | steps | side | 4 |
+| Polaroid | A tilted white-bordered print rises, warms into color and fills the screen | 1280 | steps | bottom | 5 |
+| Fracture | Glass shards crack outward from the press and drop away | 1120 | steps | press | 5 |
+| Diopter | A rotating split lens sweeps a sharp plane over the blurred old page | 1120 | steps | center | 4 |
 
 ## Costs and limits
 
 - **Dissolve, Dots, Hive, Bubbles and Checker** redraw many shapes per frame. Avoid them on pages that are already heavy: maps, large tables, canvases, video.
-- **Focus** blurs the full screen twice. Skip it if the project targets low-end phones.
+- **Focus, Loupe, Polaroid and Diopter** blur the full screen. Skip them if the project targets low-end phones.
+- **Fracture** redraws 54 shard polygons per frame over the outgoing page. Avoid it on heavy pages or low-end phones.
+- **Blink and Leaf** pass through a dark frame before revealing the next theme. Keep them out of tools people toggle often.
 - **Parallax** was paced for show. At the 60% limit it takes 960ms, so it never meets a 550ms budget. Use it for showpieces.
 - **Cube, Flip, Orbit, Slide, Stack, Tunnel and Zoom** move the whole page. They can make people queasy, so keep them out of tools and reading sites.
 - **Glitch and TV** flicker or flash. Keep them out of healthcare, finance and anything made for a broad public.
